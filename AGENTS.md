@@ -28,16 +28,19 @@ just ci         # just lint と just fmt 両方実行
 
 ## アーキテクチャ
 
-- `flake.nix`: Flake のエントリーポイント
-- `.config/`
-  - `nix/`
-    - `home-manager/`
-      - `home.nix`: 共通の Home Manager モジュール。OS 非依存のパッケージ・プログラム設定・セッション変数・dotfiles（`home.file`）はすべてここに記述する。
-      - `modules/`: programs 固有の設定を格納する。
-    - `hosts/`: 環境固有のHome Managerモジュール設定
-      - `<ホスト名>/home.nix`: ホスト固有の Home Manager モジュール。`homeDirectory` や OS 専用パッケージなどを記述する。
-    - `profiles/mac/`: macOS 用の共通モジュール（`home.nix` と nix-darwin の `darwin.nix`）。flake の `homeModules.mac` / `darwinModules.mac` として公開し、他の flake が `lib.mkHome` と組み合わせて使う。ユーザー名やホスト名はここに書かない。
-    - `packages/`: nixpkgs に無い自作パッケージ。`<name>/default.nix` を置くと flake の `packages.<system>.<name>` に自動で載る（`meta.platforms` に合うシステムだけ）。ホストからは `inputs.self.packages.${system}.<name>` で使う。
+- `flake.nix`: Flake のエントリーポイント。inputs だけを記述する。
+- `nix/`
+  - `flake/`: flake の outputs を記述する flake-parts モジュール
+    - `default.nix`: 対象システム、自作パッケージ、devShell
+    - `hosts.nix`: `homeConfigurations` / `darwinConfigurations` と、他の flake に公開する `lib.mkHome` / `homeModules.mac` / `darwinModules.mac`
+  - `modules/`
+    - `home/`
+      - `default.nix`: 共通の Home Manager モジュール。OS 非依存のパッケージ・プログラム設定・セッション変数・dotfiles（`home.file`）はすべてここに記述する。
+      - `programs/`: programs 固有の設定を格納する。
+    - `darwin/`: macOS 用の共通モジュール（Home Manager の `default.nix` と nix-darwin の `system.nix`）。flake の `homeModules.mac` / `darwinModules.mac` として公開し、他の flake が `lib.mkHome` と組み合わせて使う。ユーザー名やホスト名はここに書かない。
+    - `linux/`: Linux ホスト固有のHome Managerモジュール設定
+      - `<ホスト名>.nix`: ホスト固有の Home Manager モジュール。`homeDirectory` や OS 専用パッケージなどを記述する。
+  - `packages/`: nixpkgs に無い自作パッケージ。`<name>/default.nix` を置くと flake の `packages.<system>.<name>` に自動で載る（`meta.platforms` に合うシステムだけ）。ホストからは `inputs.self.packages.${system}.<name>` で使う。
 - `chezmoi`: chezmoi用
 - `justfile`
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 自作パッケージ（.config/nix/packages/<name>）を nix-update で最新版へ上げる。
+# 自作パッケージ（nix/packages/<name>）を nix-update で最新版へ上げる。
 #
 # - 対象は、このマシンの system で flake の packages に出ているもの（meta.platforms で決まる）。
 # - passthru.skipUpdate = true のパッケージは飛ばす。
@@ -12,7 +12,7 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-pkg_root=".config/nix/packages"
+pkg_root="nix/packages"
 system="$(nix eval --raw --impure --expr builtins.currentSystem)"
 # flake.lock の nixpkgs に入っている nix-update を使う（registry の最新に引きずられない）
 nix_update=(nix run --inputs-from . nixpkgs#nix-update --)

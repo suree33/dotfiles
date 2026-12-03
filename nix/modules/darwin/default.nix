@@ -45,7 +45,7 @@ in
 
   imports = [
     inputs.op-shell-plugins.hmModules.default
-    ../../home-manager/home.nix
-    ../../home-manager/modules/claude-code
+    ../home
+    ../home/programs/claude-code
   ];
 }

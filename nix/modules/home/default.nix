@@ -9,10 +9,10 @@ let
 in
 {
   imports = [
-    ./modules/agent-skills
-    ./modules/codex
-    ./modules/cspell
-    ./modules/threadbear-spotify
+    ./programs/agent-skills
+    ./programs/codex
+    ./programs/cspell
+    ./programs/threadbear-spotify
   ];
 
   home = {
