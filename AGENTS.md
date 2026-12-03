@@ -1,13 +1,13 @@
 # dotfiles
 
-[Nix](https://nixos.org/) + [Home Manager](https://github.com/nix-community/home-manager) を使った dotfiles リポジトリ。
+[Nix](https://nixos.org/) + [Home Manager](https://github.com/nix-community/home-manager) を使った dotfiles リポジトリ。Linux は Home Manager 単体、macOS は [nix-darwin](https://github.com/nix-darwin/nix-darwin) に Home Manager を組み込んで使う。
 
 ## コマンド
 
 ### インストール系
 
 ```sh
-just switch     # 設定を適用（home-manager switch --flake .）
+just switch     # 設定を適用（home-manager switch --flake .）。Linux 用
 just dry-run    # just switch の dry-run
 just news       # Home Manager の更新情報を確認
 just update     # nix flake update
@@ -32,12 +32,12 @@ just ci         # just lint と just fmt 両方実行
 - `nix/`
   - `flake/`: flake の outputs を記述する flake-parts モジュール
     - `default.nix`: 対象システム、自作パッケージ、devShell
-    - `hosts.nix`: `homeConfigurations` / `darwinConfigurations` と、他の flake に公開する `lib.mkHome` / `homeModules.mac` / `darwinModules.mac`
+    - `hosts.nix`: `homeConfigurations`（Linux）/ `darwinConfigurations`（CI 用）と、他の flake に公開する `darwinModules.mac`
   - `modules/`
     - `home/`
       - `default.nix`: 共通の Home Manager モジュール。OS 非依存のパッケージ・プログラム設定・セッション変数・dotfiles（`home.file`）はすべてここに記述する。
       - `programs/`: programs 固有の設定を格納する。
-    - `darwin/`: macOS 用の共通モジュール（Home Manager の `default.nix` と nix-darwin の `system.nix`）。flake の `homeModules.mac` / `darwinModules.mac` として公開し、他の flake が `lib.mkHome` と組み合わせて使う。ユーザー名やホスト名はここに書かない。
+    - `darwin/`: macOS 用の共通モジュール（Home Manager の `default.nix` と nix-darwin の `system.nix`）。`hosts.nix` が両方をまとめ、Home Manager を組み込んだ nix-darwin モジュール `darwinModules.mac` として公開する。他の flake は `system.primaryUser` を決めて `darwinSystem` に渡し、自分の Home Manager モジュールを `home-manager.users.<ユーザー>.imports` に足す。ユーザー名やホスト名はここに書かない。
     - `linux/`: Linux ホスト固有のHome Managerモジュール設定
       - `<ホスト名>.nix`: ホスト固有の Home Manager モジュール。`homeDirectory` や OS 専用パッケージなどを記述する。
   - `packages/`: nixpkgs に無い自作パッケージ。`<name>/default.nix` を置くと flake の `packages.<system>.<name>` に自動で載る（`meta.platforms` に合うシステムだけ）。ホストからは `inputs.self.packages.${system}.<name>` で使う。

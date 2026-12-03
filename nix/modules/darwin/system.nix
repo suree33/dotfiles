@@ -1,6 +1,9 @@
 { pkgs, config, ... }:
 {
-  nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs = {
+    hostPlatform = "aarch64-darwin";
+    config.allowUnfree = true;
+  };
   system = {
     stateVersion = 6;
     # システム設定のスライダー最速値（単位 15ms）

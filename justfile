@@ -14,7 +14,7 @@ refresh-fish-completions:
   ./scripts/refresh-fish-completions.sh
 
 build-ci:
-  home-manager build --flake .#ci-mac
+  nix build --no-link .#darwinConfigurations.ci-mac.system
 
 news *args:
   home-manager news --flake . {{args}}
