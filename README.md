@@ -15,7 +15,7 @@ just switch
 `just switch` で Home Manager 側の設定を適用し、`chezmoi` コマンドもインストールする。
 あわせて管理している fish 補完を `~/.config/fish/completions/` に再生成する。
 
-macOS では Home Manager を [nix-darwin](https://github.com/nix-darwin/nix-darwin) に組み込んである。`darwinModules.mac` を読み込む flake を別に用意し、その flake のディレクトリで `sudo darwin-rebuild switch --flake .` を実行して適用する。`just switch` は Linux で使う。
+macOS では Home Manager を [nix-darwin](https://github.com/nix-darwin/nix-darwin) に組み込んである。`darwinModules.mac` を読み込む flake を別に用意し、その flake のディレクトリで `sudo darwin-rebuild switch --flake .` を実行して適用する。`darwin-rebuild switch` は fish 補完を再生成しないので、適用後にこの repo で `just refresh-fish-completions` を実行する。`just switch` は Linux で使う。
 
 `chezmoi` は `~/.config/chezmoi/chezmoi.toml` の `sourceDir` でこのリポジトリの `chezmoi/` を参照する。
 例えば以下のように設定しておく。
