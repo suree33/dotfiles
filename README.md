@@ -13,14 +13,13 @@ just switch
 ```
 
 `just switch` で Home Manager 側の設定を適用し、`chezmoi` コマンドもインストールする。
-`~/.config/dotfiles/entry-flake` に別の flake の場所が書いてある場合は、その flake を入口にし、この repo の作業ツリーを `dotfiles` input として渡す。
 あわせて管理している fish 補完を `~/.config/fish/completions/` に再生成する。
 
 `chezmoi` は `~/.config/chezmoi/chezmoi.toml` の `sourceDir` でこのリポジトリの `chezmoi/` を参照する。
 例えば以下のように設定しておく。
 
 ```toml
-sourceDir = "~/Documents/dotfiles/chezmoi"
+sourceDir = "~/dotfiles/chezmoi"
 ```
 
 設定後は `--source` を付けずに `chezmoi/` 配下の内容をローカル環境へ反映できる。
@@ -38,12 +37,11 @@ chezmoi add ~/.zshrc # 既存ファイルを管理対象に追加
 ```sh
 just                # コマンド一覧の表示
 just switch         # Home Manager 設定を適用
-just darwin-switch  # nix-darwin 設定を適用（darwin.nix の変更時）
 just dry-run        # 適用内容を確認（dry-run）
 just news           # Home Manager 更新情報を確認
 just refresh-fish-completions # 管理している fish 補完を手動更新
 just update         # nix flake update
-just upgrade        # update + 設定を適用（macOS は darwin-switch も実行）
+just upgrade        # update + 自作パッケージの更新 + 設定を適用 + flake.lock を push
 ```
 
 ### CI

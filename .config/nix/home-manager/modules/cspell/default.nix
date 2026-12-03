@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  # 他の flake（仕事用の構成など）からも単語を足せるよう、リストにして結合する
+  # 他の flake からも単語を足せるよう、リストにして結合する
   options.my.cspellWords = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [ ];

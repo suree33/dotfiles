@@ -123,7 +123,7 @@
             };
         in
         {
-          # 別 flake（仕事用 Mac の構成など）から使う部品
+          # 他の flake から使う部品
           lib = { inherit mkHome; };
           homeModules.mac = ./.config/nix/profiles/mac/home.nix;
           darwinModules.mac = ./.config/nix/profiles/mac/darwin.nix;
@@ -144,6 +144,13 @@
                 }
               ];
             };
+          };
+          # CI で darwinModules.mac を評価するためだけの構成
+          darwinConfigurations."ci-mac" = inputs.nix-darwin.lib.darwinSystem {
+            modules = [
+              ./.config/nix/profiles/mac/darwin.nix
+              { system.primaryUser = "runner"; }
+            ];
           };
         };
     };

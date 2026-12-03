@@ -43,9 +43,12 @@ jobs:
       - name: Lint
         run: nix develop -c just lint
 
-      # 仕事用の構成（private）に頼らず評価できることを確かめる
+      # この repo だけで評価できることを確かめる
       - name: Eval quokka
         run: nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
+
+      - name: Eval mac (nix-darwin)
+        run: nix eval --raw .#darwinConfigurations.ci-mac.system.drvPath
 
   actionlint:
     name: Actionlint
