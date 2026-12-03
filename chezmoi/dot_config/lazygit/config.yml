@@ -1,0 +1,4 @@
+git:
+  pagers:
+    - colorArg: always
+      pager: hunk pager --mode split --line-numbers

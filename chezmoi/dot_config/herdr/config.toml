@@ -1,0 +1,63 @@
+onboarding = false
+
+[theme]
+name = "terminal"
+auto_switch = true
+dark_name = "catppuccin"
+light_name = "catppuccin-latte"
+
+[ui]
+show_agent_labels_on_pane_borders = true
+agent_panel_sort = "priority"
+tab_bar_right = [
+  { type = "zoom" },
+  { type = "command", command = "~/.config/herdr/now-playing.sh", interval_seconds = 10, timeout_seconds = 3 },
+  { type = "datetime", format = "%H:%M" },
+]
+tab_bar_right_separator = " · "
+
+status_indicators = "symbols"
+[ui.toast]
+delivery = "system"
+
+[[keys.command]]
+key = "prefix+shift+l"
+type = "popup"
+command = "lazygit"
+description = "open lazygit"
+width = "80%"
+height = "80%"
+
+[ui.sound]
+enabled = true
+
+[[keys.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.toggle"
+description = "nvim sidebar"
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "open file from agent output"
+
+# [[keys.command]]
+# key = "prefix+shift+e"
+# type = "popup"
+# command = "~/.config/herdr/nvim-open.sh"
+# description = "open cwd in nvim"
+# width = "90%"
+# height = "90%"
+#
+# [[keys.command]]
+# key = "prefix+shift+o"
+# type = "popup"
+# command = "~/.config/herdr/nvim-open.sh clip"
+# description = "open selected path in nvim"
+# width = "90%"
+# height = "90%"
+
+[session]
+resume_agents_on_restore = false

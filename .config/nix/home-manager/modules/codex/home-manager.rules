@@ -1,0 +1,311 @@
+# シェルの基本的な環境確認
+prefix_rule(
+    pattern = ["date"],
+    decision = "allow",
+    justification = "Allow basic non-destructive shell environment checks.",
+    match = [
+        "date",
+    ],
+    not_match = [
+        "touch tmp.txt",
+        "mkdir tmp",
+    ]
+)
+
+# ディレクトリやファイル情報の確認
+prefix_rule(
+    pattern = [["tree", "du"]],
+    decision = "allow",
+    justification = "Allow non-destructive filesystem inspection commands.",
+    match = [
+        "tree -L 2",
+        "du -sh .",
+    ],
+    not_match = [
+        "rm -rf tmp",
+        "mv a b",
+    ]
+)
+
+# gh 読み取り系 PR
+prefix_rule(
+    pattern = ["gh", "pr", ["view", "diff", "list", "status", "checks"]],
+    decision = "allow",
+    justification = "GitHub CLI PR read-only commands are always allowed",
+    match = [
+        "gh pr view 123",
+        "gh pr diff https://github.com/owner/repo/pull/234",
+    ],
+    not_match = [
+        "gh pr create",
+        "gh pr merge",
+    ]
+)
+
+# gh PR 作成
+prefix_rule(
+    pattern = ["gh", "pr", "create"],
+    decision = "allow",
+    justification = "Allow creating pull requests as part of the usual development workflow.",
+    match = [
+        "gh pr create --draft",
+        "gh pr create --base main --title test",
+    ],
+    not_match = [
+        "gh pr merge 123",
+        "gh pr close 123",
+    ]
+)
+
+# gh 読み取り系 Issue
+prefix_rule(
+    pattern = ["gh", "issue", ["view", "list", "status"]],
+    decision = "allow",
+    justification = "GitHub CLI issue read-only commands are always allowed",
+    match = [
+        "gh issue view 123",
+        "gh issue list --limit 20",
+        "gh issue status",
+    ],
+    not_match = [
+        "gh issue create",
+        "gh issue close 123",
+        "gh issue edit 123",
+    ]
+)
+
+# gh 読み取り系 Repository
+prefix_rule(
+    pattern = ["gh", "repo", "view"],
+    decision = "allow",
+    justification = "GitHub CLI repository view command is always allowed",
+    match = [
+        "gh repo view",
+        "gh repo view openai/codex",
+    ],
+    not_match = [
+        "gh repo create",
+        "gh repo clone openai/codex",
+        "gh repo edit",
+    ]
+)
+
+# gh 読み取り系 Actions run
+prefix_rule(
+    pattern = ["gh", "run", ["view", "list"]],
+    decision = "allow",
+    justification = "GitHub CLI Actions run read-only commands are always allowed",
+    match = [
+        "gh run list",
+        "gh run view 123456789",
+    ],
+    not_match = [
+        "gh run rerun 123456789",
+        "gh run cancel 123456789",
+        "gh run delete 123456789",
+    ]
+)
+
+# gh 読み取り系 Workflow
+prefix_rule(
+    pattern = ["gh", "workflow", ["view", "list"]],
+    decision = "allow",
+    justification = "GitHub CLI workflow read-only commands are always allowed",
+    match = [
+        "gh workflow list",
+        "gh workflow view ci.yml",
+    ],
+    not_match = [
+        "gh workflow run ci.yml",
+        "gh workflow enable ci.yml",
+        "gh workflow disable ci.yml",
+    ]
+)
+
+# gh release 系
+prefix_rule(
+    pattern = ["gh", "release", ["view", "list", "download", "create", "edit", "delete", "upload"]],
+    decision = "allow",
+    justification = "GitHub CLI release commands are always allowed",
+    match = [
+        "gh release list",
+        "gh release view v1.0.0",
+        "gh release download v1.0.0",
+        "gh release create v1.0.0",
+        "gh release edit v1.0.0",
+        "gh release delete v1.0.0",
+        "gh release upload v1.0.0 ./dist/app.zip",
+    ],
+    not_match = []
+)
+
+# gh 認証状態の確認
+prefix_rule(
+    pattern = ["gh", "auth", "status"],
+    decision = "allow",
+    justification = "GitHub CLI auth status is always allowed",
+    match = [
+        "gh auth status",
+    ],
+    not_match = [
+        "gh auth login",
+        "gh auth logout",
+        "gh auth refresh",
+    ]
+)
+
+# git 読み取り系
+prefix_rule(
+    pattern = ["git", ["rev-parse", "ls-files", "blame"]],
+    decision = "allow",
+    justification = "Allow clearly read-only git inspection commands.",
+    match = [
+        "git rev-parse --show-toplevel",
+        "git ls-files",
+        "git blame README.md",
+    ],
+    not_match = [
+        "git add .",
+        "git commit -m test",
+        "git push origin main",
+        "git checkout -b feature/test",
+    ]
+)
+
+# git リモートURL確認
+prefix_rule(
+    pattern = ["git", "remote", "get-url"],
+    decision = "allow",
+    justification = "Allow the read-only remote URL query.",
+    match = [
+        "git remote get-url origin",
+        "git remote get-url --push origin",
+    ],
+    not_match = [
+        "git remote add origin https://example.com/repo.git",
+        "git remote set-url origin https://example.com/repo.git",
+    ]
+)
+
+# git config 読み取り
+prefix_rule(
+    pattern = ["git", "config", "--get"],
+    decision = "allow",
+    justification = "Allow read-only git config lookups.",
+    match = [
+        "git config --get user.name",
+        "git config --get remote.origin.url",
+    ],
+    not_match = [
+        "git config user.name example",
+        "git config --global user.email test@example.com",
+    ]
+)
+
+# git の通常コミット作業
+prefix_rule(
+    pattern = ["git", ["add", "commit"]],
+    decision = "allow",
+    justification = "Allow staging and committing changes in the usual development workflow.",
+    match = [
+        "git add src/app.ts",
+        "git add -A",
+        "git commit -m test",
+        "git commit --amend --no-edit",
+    ],
+    not_match = [
+        "git reset --hard",
+        "git push origin main",
+    ]
+)
+
+# git switch での作業ブランチ作成
+prefix_rule(
+    pattern = ["git", "switch", "-c"],
+    decision = "allow",
+    justification = "Allow creating and switching to a new working branch.",
+    match = [
+        "git switch -c feat/example",
+    ],
+    not_match = [
+        "git switch main",
+        "git checkout -b fix/example",
+        "git branch -D feat/example",
+    ]
+)
+
+# git checkout での作業ブランチ作成
+prefix_rule(
+    pattern = ["git", "checkout", "-b"],
+    decision = "allow",
+    justification = "Allow creating and switching to a new working branch.",
+    match = [
+        "git checkout -b fix/example",
+    ],
+    not_match = [
+        "git checkout -- src/app.ts",
+        "git switch -c feat/example",
+        "git branch -D feat/example",
+    ]
+)
+
+# git の通常 push
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "allow",
+    justification = "Allow normal pushes used in the usual development workflow.",
+    match = [
+        "git push",
+        "git push -u origin feat/example",
+    ],
+    not_match = [
+        "git fetch origin",
+        "gh pr create",
+    ]
+)
+
+# 履歴を書き換える push は都度確認
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
+    decision = "prompt",
+    justification = "Confirm pushes that can rewrite remote history.",
+    match = [
+        "git push --force origin feat/example",
+        "git push -f origin feat/example",
+        "git push --force-with-lease origin feat/example",
+    ],
+    not_match = [
+        "git push",
+        "git push -u origin feat/example",
+    ]
+)
+
+# Codex CLI レビュー
+prefix_rule(
+    pattern = ["codex", "review"],
+    decision = "allow",
+    justification = "Allow read-only Codex CLI reviews of local changes.",
+    match = [
+        "codex review --uncommitted",
+        "codex review --base main",
+    ],
+    not_match = [
+        "codex exec test",
+        "codex resume",
+    ]
+)
+
+# CodeRabbit CLI
+prefix_rule(
+    pattern = ["coderabbit"],
+    decision = "allow",
+    justification = "Always allow coderabbit cli.",
+    match = [
+        "coderabbit list",
+        "coderabbit create",
+        "coderabbit delete",
+    ],
+    not_match = [
+        "code rabbit",
+    ]
+)

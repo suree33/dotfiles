@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$PLUGIN_ROOT/git-attribution-hook.py\" hook",
+            "statusMessage": "Adding Codex commit attribution",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

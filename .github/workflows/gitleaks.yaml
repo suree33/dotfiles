@@ -1,0 +1,24 @@
+name: Gitleaks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: NixOS/nix-installer-action@main
+
+      - name: Gitleaks
+        run: nix run nixpkgs#gitleaks -- git --redact --verbose .

@@ -1,0 +1,23 @@
+{
+  "agent": "claude",
+  "agents": {
+    "claude": {
+      "model": "opus",
+      "reasoning": null
+    },
+    "codex": {
+      "model": "gpt-5.6-terra",
+      "reasoning": "medium"
+    },
+    "opencode": {
+      "model": null,
+      "reasoning": null
+    },
+    "pi": {
+      "model": null,
+      "reasoning": null
+    }
+  },
+  "instructions": "concise",
+  "version": 2
+}

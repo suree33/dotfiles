@@ -1,0 +1,63 @@
+# dotfiles
+
+[![CI Status](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml)
+
+[Nix](https://nixos.org/) + [Home Manager](https://github.com/nix-community/home-manager) + [chezmoi](https://www.chezmoi.io/) を使った dotfiles リポジトリ。
+
+Home Manager ではパッケージや Nix 関連の設定を管理し、各種設定ファイルは `chezmoi/` 配下で管理する。
+
+## セットアップ
+
+```sh
+just switch
+```
+
+`just switch` で Home Manager 側の設定を適用し、`chezmoi` コマンドもインストールする。
+`~/.config/dotfiles/entry-flake` に別の flake の場所が書いてある場合は、その flake を入口にし、この repo の作業ツリーを `dotfiles` input として渡す。
+あわせて管理している fish 補完を `~/.config/fish/completions/` に再生成する。
+
+`chezmoi` は `~/.config/chezmoi/chezmoi.toml` の `sourceDir` でこのリポジトリの `chezmoi/` を参照する。
+例えば以下のように設定しておく。
+
+```toml
+sourceDir = "~/Documents/dotfiles/chezmoi"
+```
+
+設定後は `--source` を付けずに `chezmoi/` 配下の内容をローカル環境へ反映できる。
+
+```sh
+chezmoi diff         # 反映差分を確認
+chezmoi apply        # ローカルに反映
+chezmoi add ~/.zshrc # 既存ファイルを管理対象に追加
+```
+
+## コマンド
+
+### Home Manager / Nix
+
+```sh
+just                # コマンド一覧の表示
+just switch         # Home Manager 設定を適用
+just darwin-switch  # nix-darwin 設定を適用（darwin.nix の変更時）
+just dry-run        # 適用内容を確認（dry-run）
+just news           # Home Manager 更新情報を確認
+just refresh-fish-completions # 管理している fish 補完を手動更新
+just update         # nix flake update
+just upgrade        # update + 設定を適用（macOS は darwin-switch も実行）
+```
+
+### CI
+
+デフォルトではどれも全ファイルに対して実行される。
+末尾にファイルパスを付けると、そのファイルだけに対して実行できる。
+
+```sh
+just fmt        # nixfmt 実行
+just fmt-check  # nixfmt --check 実行
+just lint       # statix と deadnix を実行
+just ci         # just fmt と just lint を実行
+```
+
+## ドキュメント
+
+- [トラブルシューティング](docs/troubleshoot.md)

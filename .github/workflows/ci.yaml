@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore: &ignored
+      - "chezmoi/**"
+  pull_request:
+    paths-ignore: *ignored
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NIX_CONFIG: |
+    accept-flake-config = true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+      - uses: NixOS/nix-installer-action@main
+
+      - name: Check format
+        run: nix develop -c just fmt-check
+
+      - name: Lint
+        run: nix develop -c just lint
+
+      # 仕事用の構成（private）に頼らず評価できることを確かめる
+      - name: Eval quokka
+        run: nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
+
+  actionlint:
+    name: Actionlint
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+
+      - name: Actionlint
+        run: docker run --rm -v "$(pwd):$(pwd)" -w "$(pwd)" rhysd/actionlint:latest -color

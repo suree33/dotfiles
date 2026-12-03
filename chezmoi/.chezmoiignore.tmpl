@@ -1,0 +1,12 @@
+# These settings are specific to the macOS chezmoi profile and should not
+# replace the corresponding Omarchy/Linux configuration.
+# Patterns are target paths, not source-state paths.
+
+{{- if eq .chezmoi.os "linux" }}
+{{- if eq .chezmoi.osRelease.id "omarchy" }}
+.codex/**
+.config/ghostty/**
+.config/herdr/**
+.zshrc
+{{- end }}
+{{- end }}
