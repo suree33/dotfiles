@@ -36,7 +36,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Agent Skills のソース（一覧は .config/nix/home-manager/modules/agent-skills/skills.nix）
+    # Agent Skills のソース（一覧は nix/modules/home/programs/agent-skills/skills.nix）
     agent-skills = {
       url = "github:Suree33/agent-skills";
       flake = false;
@@ -78,9 +78,9 @@
         { pkgs, system, ... }:
         let
           inherit (inputs.nixpkgs) lib;
-          # 自作パッケージ: .config/nix/packages/<name>/default.nix を自動で読み込む。
+          # 自作パッケージ: nix/packages/<name>/default.nix を自動で読み込む。
           # meta.platforms に合わないものはそのシステムでは公開しない（just update-packages の対象からも外れる）。
-          packageDir = ./.config/nix/packages;
+          packageDir = ./nix/packages;
           packageNames = builtins.attrNames (
             lib.filterAttrs (
               name: type: type == "directory" && builtins.pathExists (packageDir + "/${name}/default.nix")
@@ -125,19 +125,19 @@
         {
           # 他の flake から使う部品
           lib = { inherit mkHome; };
-          homeModules.mac = ./.config/nix/profiles/mac/home.nix;
-          darwinModules.mac = ./.config/nix/profiles/mac/darwin.nix;
+          homeModules.mac = ./nix/modules/darwin;
+          darwinModules.mac = ./nix/modules/darwin/system.nix;
 
           homeConfigurations = {
             "suree" = mkHome {
               system = "x86_64-linux";
-              modules = [ ./.config/nix/hosts/quokka/home.nix ];
+              modules = [ ./nix/modules/linux/quokka.nix ];
             };
             # CI で mac プロファイルを build するためだけの構成
             "ci-mac" = mkHome {
               system = "aarch64-darwin";
               modules = [
-                ./.config/nix/profiles/mac/home.nix
+                ./nix/modules/darwin
                 {
                   home.username = "runner";
                   home.homeDirectory = "/Users/runner";
@@ -148,7 +148,7 @@
           # CI で darwinModules.mac を評価するためだけの構成
           darwinConfigurations."ci-mac" = inputs.nix-darwin.lib.darwinSystem {
             modules = [
-              ./.config/nix/profiles/mac/darwin.nix
+              ./nix/modules/darwin/system.nix
               { system.primaryUser = "runner"; }
             ];
           };

@@ -2,7 +2,7 @@
 
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  # 自作パッケージ（.config/nix/packages、flake.nix の perSystem で公開）
+  # 自作パッケージ（nix/packages、flake.nix の perSystem で公開）
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   rcloneDropboxPrepare = pkgs.writeShellScript "rclone-dropbox-prepare" ''
     set -eu
@@ -129,7 +129,7 @@ in
   };
 
   imports = [
-    ../../home-manager/home.nix
+    ../home
     inputs."op-shell-plugins".hmModules.default
   ];
 }

@@ -25,7 +25,7 @@ clean:
 update *args:
   nix flake update {{args}}
 
-# 自作パッケージ（.config/nix/packages）を最新版へ。名前を渡すとそれだけ
+# 自作パッケージ（nix/packages）を最新版へ。名前を渡すとそれだけ
 update-packages *names:
   ./scripts/update-packages.sh {{names}}
 
@@ -43,7 +43,7 @@ sync:
 push-lock:
   #!/usr/bin/env bash
   set -euo pipefail
-  git add -u -- flake.lock .config/nix/packages
+  git add -u -- flake.lock nix/packages
   if ! git diff --cached --quiet; then git commit -m "chore(nix): upgrade" && git push; fi
 
 upgrade *args:
