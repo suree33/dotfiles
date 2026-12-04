@@ -1,5 +1,0 @@
-# 承認を求めるのは、App の秘密鍵を持つワークフローと、そこで動くスクリプトだけにする。
-# Dependabot の Actions 更新もここに入るので、乗っ取られた Action が承認なしで秘密鍵に届かない。
-# ほかのファイルを変える PR（自分の PR、更新用 App の flake.lock と nix/packages の PR）は、required checks が通れば auto-merge される
-/.github/ @suree33
-/scripts/ci/ @suree33

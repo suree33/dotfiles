@@ -50,7 +50,7 @@ just upgrade        # pull（rebase）+ 設定を適用 + 古い世代を削除
 
 - flake input は input ごとに 1 PR にする。`update-flake.yaml` は毎日 06:00 JST に、公開から 3 日経ったコミットまで上げる。`update-flake-frequent.yaml` は 3 時間ごとに、待たずに最新まで上げる。どちらで上げるかは `scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` で決める。
 - 自作パッケージはパッケージごとに 1 PR にする。`update-packages.yaml` が毎週月曜 06:30 JST に上げる。
-- ワークフローが使う Actions は、Dependabot が公開から 3 日経った版に上げる。`.github/workflows/` の変更には承認が要るので、PR を承認すると、`dependabot-auto-merge.yaml` が有効にした auto-merge でマージされる。
+- ワークフローが使う Actions は、Dependabot が公開から 3 日経った版に上げ、`dependabot-auto-merge.yaml` が auto-merge を有効にする。
 - 更新 PR が main に入るたびに、`auto-rebase.yaml` が残りの更新 PR を main に rebase する。
 
 リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置く。App には Contents と Pull requests の read/write だけを付ける。
