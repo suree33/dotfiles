@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "0 18 * * *" # 03:00 JST
   workflow_dispatch:
-  # このファイルを変える PR では、push せずに通しで試す
+  # このファイルを変える PR と main 以外での手動実行では、PR を出さずに通しで試す
   pull_request:
     paths:
       - .github/workflows/upgrade.yaml
@@ -57,14 +57,15 @@ jobs:
           path: ${{ runner.temp }}/upgrade.patch
 
   macos:
-    name: Update and open PR (macOS)
+    name: Update (macOS)
     needs: linux
     runs-on: macos-latest
     permissions:
       contents: read
+    outputs:
+      diff: ${{ steps.save.outcome }}
 
     steps:
-      # push は App のトークンで行う。checkout が GITHUB_TOKEN の認証ヘッダを残すと、そちらが使われる
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -78,15 +79,67 @@ jobs:
       - name: Apply Linux diff
         run: if [ -s "$RUNNER_TEMP/upgrade.patch" ]; then git apply "$RUNNER_TEMP/upgrade.patch"; fi
 
+      # 両方の system 向けのパッケージが macOS で失敗したときは、Linux での更新も捨てて HEAD に戻る（両方で通る版だけを残す）
       - name: Update packages
         id: packages
         continue-on-error: true
         run: nix develop -c just update-packages
 
+      - name: Save diff
+        id: save
+        run: git diff --binary HEAD -- flake.lock nix/packages > "$RUNNER_TEMP/upgrade.patch"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upgrade-diff
+          path: ${{ runner.temp }}/upgrade.patch
+
+      # 失敗を続行したパッケージの分を、差分を渡してからジョブの失敗として出す
+      - name: Report package failures
+        if: steps.packages.outcome == 'failure' || needs.linux.outputs.packages == 'failure'
+        run: |
+          echo "::error::更新できなかった自作パッケージがあります（各ジョブの Update packages のログを参照）。更新できた分は PR に入れます"
+          exit 1
+
+  # App のトークンは、上流のコードを取り込んでビルドしたランナーには置かない。
+  # きれいな checkout に flake.lock と nix/packages の差分だけを当て、git と gh だけで PR を出す
+  publish:
+    name: Open PR
+    needs: macos
+    if: ${{ !cancelled() && needs.macos.outputs.diff == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: upgrade-diff
+          path: ${{ runner.temp }}
+
+      - name: Apply diff
+        id: apply
+        run: |
+          patch="$RUNNER_TEMP/upgrade.patch"
+          if [ ! -s "$patch" ]; then
+            echo "更新はありません"
+            exit 0
+          fi
+          if git apply --numstat "$patch" | cut -f3 | grep -Ev '^(flake\.lock|nix/packages/.+)$'; then
+            echo "::error::flake.lock と nix/packages の外を変える差分は受け付けません"
+            exit 1
+          fi
+          git apply --index "$patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
       # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、required checks を待つ auto-merge が進まないため
       - name: Create App token
         id: app-token
-        if: github.event_name != 'pull_request'
+        if: steps.apply.outputs.changed == 'true'
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ secrets.UPGRADE_APP_CLIENT_ID }}
@@ -97,18 +150,13 @@ jobs:
       # 毎回 main から作り直してブランチを上書きするので、開いたままの PR は最新の更新に置き換わる。
       # マージは required checks が通ってから auto-merge で行う
       - name: Open PR
-        if: github.event_name != 'pull_request'
+        if: steps.apply.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           BRANCH: bot/upgrade
           TITLE: "chore(nix): upgrade"
         run: |
-          git add -u -- flake.lock nix/packages
-          if git diff --cached --quiet; then
-            echo "更新はありません"
-            exit 0
-          fi
           bot="${APP_SLUG}[bot]"
           id=$(gh api "/users/${bot}" --jq .id)
           git config user.name "$bot"
@@ -117,13 +165,6 @@ jobs:
           gh auth setup-git
           git push --force origin "HEAD:refs/heads/${BRANCH}"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr create --head "$BRANCH" --base "${GITHUB_REF_NAME}" --title "$TITLE" --body "\`.github/workflows/upgrade.yaml\` が flake.lock と自作パッケージを更新した。"
+            gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "\`.github/workflows/upgrade.yaml\` が flake.lock と自作パッケージを更新した。"
           fi
           gh pr merge "$BRANCH" --auto --squash
-
-      # 失敗を続行したパッケージの分を、PR を出してからジョブの失敗として出す
-      - name: Report package failures
-        if: steps.packages.outcome == 'failure' || needs.linux.outputs.packages == 'failure'
-        run: |
-          echo "::error::更新できなかった自作パッケージがあります（各ジョブの Update packages のログを参照）。更新できた分は PR に入れています"
-          exit 1
