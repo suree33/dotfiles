@@ -1,0 +1,33 @@
+name: Update flake inputs (stable)
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 06:00 JST
+  workflow_dispatch:
+  # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
+  pull_request:
+    paths:
+      - .github/workflows/update-flake.yaml
+      - .github/workflows/_update-flake.yaml
+      - .github/workflows/_publish-updates.yaml
+      - scripts/ci/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    # 呼び出し先の publish が artifact を列挙するのに actions: read が要る。update ジョブは contents: read のまま
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/_update-flake.yaml
+    with:
+      mode: stable
+    secrets:
+      app-client-id: ${{ secrets.UPGRADE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.UPGRADE_APP_PRIVATE_KEY }}
