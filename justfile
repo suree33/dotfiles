@@ -13,9 +13,6 @@ dry-run *args:
 refresh-fish-completions:
   ./scripts/refresh-fish-completions.sh
 
-build-ci:
-  nix build --no-link .#darwinConfigurations.ci-mac.system
-
 news *args:
   home-manager news --flake . {{args}}
 
