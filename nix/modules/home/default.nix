@@ -185,6 +185,9 @@ in
       settings = {
         cpu = 4;
         memory = 8;
+        # rosetta は vmType = "vz" が必須
+        vmType = "vz";
+        rosetta = true;
       };
     };
   };
