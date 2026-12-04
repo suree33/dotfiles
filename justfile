@@ -40,12 +40,6 @@ sync:
   fi
   git pull --rebase
 
-push-lock:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  git add -u -- flake.lock nix/packages
-  if ! git diff --cached --quiet; then git commit -m "chore(nix): upgrade" && git push; fi
-
 # lock と自作パッケージの更新は CI が行うので、取り込んで適用する
 upgrade:
   just sync

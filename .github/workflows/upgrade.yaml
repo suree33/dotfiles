@@ -57,7 +57,7 @@ jobs:
           path: ${{ runner.temp }}/upgrade.patch
 
   macos:
-    name: Update, build and push (macOS)
+    name: Update and open PR (macOS)
     needs: linux
     runs-on: macos-latest
     permissions:
@@ -83,11 +83,7 @@ jobs:
         continue-on-error: true
         run: nix develop -c just update-packages
 
-      # ビルドが通らなければ何も push しない
-      - name: Build
-        run: nix develop -c just build-ci
-
-      # main の ruleset を飛ばせるトークンなので、取り込んだ上流のコードのビルドが済んでから作る
+      # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、required checks を待つ auto-merge が進まないため
       - name: Create App token
         id: app-token
         if: github.event_name != 'pull_request'
@@ -96,24 +92,38 @@ jobs:
           client-id: ${{ secrets.UPGRADE_APP_CLIENT_ID }}
           private-key: ${{ secrets.UPGRADE_APP_PRIVATE_KEY }}
           permission-contents: write
+          permission-pull-requests: write
 
-      # git push の認証は gh が GH_TOKEN から行うので、トークンを .git/config に書かない
-      - name: Push
+      # 毎回 main から作り直してブランチを上書きするので、開いたままの PR は最新の更新に置き換わる。
+      # マージは required checks が通ってから auto-merge で行う
+      - name: Open PR
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          BRANCH: bot/upgrade
+          TITLE: "chore(nix): upgrade"
         run: |
+          git add -u -- flake.lock nix/packages
+          if git diff --cached --quiet; then
+            echo "更新はありません"
+            exit 0
+          fi
           bot="${APP_SLUG}[bot]"
           id=$(gh api "/users/${bot}" --jq .id)
           git config user.name "$bot"
           git config user.email "${id}+${bot}@users.noreply.github.com"
+          git commit -m "$TITLE"
           gh auth setup-git
-          nix develop -c just push-lock
+          git push --force origin "HEAD:refs/heads/${BRANCH}"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --base "${GITHUB_REF_NAME}" --title "$TITLE" --body "\`.github/workflows/upgrade.yaml\` が flake.lock と自作パッケージを更新した。"
+          fi
+          gh pr merge "$BRANCH" --auto --squash
 
-      # 失敗を続行したパッケージの分を、push を済ませてからジョブの失敗として出す
+      # 失敗を続行したパッケージの分を、PR を出してからジョブの失敗として出す
       - name: Report package failures
         if: steps.packages.outcome == 'failure' || needs.linux.outputs.packages == 'failure'
         run: |
-          echo "::error::更新できなかった自作パッケージがあります（各ジョブの Update packages のログを参照）。更新できた分は push しています"
+          echo "::error::更新できなかった自作パッケージがあります（各ジョブの Update packages のログを参照）。更新できた分は PR に入れています"
           exit 1

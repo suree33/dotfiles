@@ -15,7 +15,7 @@ just upgrade    # pull（rebase）+ 設定を適用 + 古い世代を削除
 just update-packages [name...]  # 自作パッケージを nix-update で最新版へ（ビルドに失敗したら元に戻す）
 ```
 
-flake.lock と自作パッケージは `.github/workflows/upgrade.yaml` が毎日更新し、GitHub App のトークンで main に push する。リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置き、その App を main の ruleset の bypass に入れておく。
+flake.lock と自作パッケージは `.github/workflows/upgrade.yaml` が毎日更新し、GitHub App の名前で PR を出して auto-merge を有効にする。マージは main の ruleset の required status checks が通ってから行われる。リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置き、承認を必須にする ruleset の bypass にその App を入れておく。
 
 ### CI系
 
