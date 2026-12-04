@@ -2,7 +2,8 @@ name: Update flake inputs (stable)
 
 on:
   schedule:
-    - cron: "0 21 * * *" # 06:00 JST
+    - cron: "7 6 * * *"
+      timezone: "Asia/Tokyo"
   workflow_dispatch:
   # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
   pull_request:
