@@ -1,0 +1,5 @@
+* @suree33
+
+# upgrade workflow の bot PR が承認なしで auto-merge できるよう、更新対象だけ owner を外す
+/flake.lock
+/nix/packages/
