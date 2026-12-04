@@ -1,13 +1,10 @@
 name: Update packages
 
-# 自作パッケージ（nix/packages）をパッケージごとに更新し、パッケージごとの PR を出す。
-# nix-update とビルドはパッケージの system のランナーで行う。そのランナーには App のトークンを置かない
 on:
   schedule:
     - cron: "30 6 * * 1"
       timezone: "Asia/Tokyo"
   workflow_dispatch:
-  # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
   pull_request:
     paths:
       - .github/workflows/update-packages.yaml

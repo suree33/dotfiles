@@ -1,6 +1,5 @@
 name: Rebase update PRs
 
-# 更新 PR が main に入るたびに、残りの更新 PR を main に rebase して required checks を通し直す
 on:
   push:
     branches:

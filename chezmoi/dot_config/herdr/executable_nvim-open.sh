@@ -1,7 +1,4 @@
 #!/bin/sh
-# herdr popup helper.
-#   nvim-open.sh          -> open the focused pane's cwd in nvim
-#   nvim-open.sh clip     -> open the file path in the clipboard ("f", "f:12", "f:12:5")
 cd "${HERDR_ACTIVE_PANE_CWD:-$PWD}" || exit 1
 [ "$1" = clip ] || exec nvim .
 

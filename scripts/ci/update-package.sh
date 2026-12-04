@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# 自作パッケージを 1 つ更新し、変わったら更新案を $PROPOSAL_DIR に書く。
-# PR は出さない。App のトークンを持つ publish ジョブ（scripts/ci/publish-updates.sh）が出す。
-#
-#   PROPOSAL_DIR=... scripts/ci/update-package.sh <name>
-#
-# 出力: $PROPOSAL_DIR/{title,body.md,changes.patch}、$GITHUB_OUTPUT に updated=true|false
 
 set -euo pipefail
 
@@ -16,7 +10,6 @@ system="$(nix eval --raw --impure --expr builtins.currentSystem)"
 attr=".#packages.${system}.${name}"
 
 before="$(nix eval --raw "${attr}.version")"
-# 失敗すると元の版に戻して非 0 で終わるので、そのまま落とす
 ./scripts/update-packages.sh "${name}"
 
 if git diff --quiet -- "${dir}"; then

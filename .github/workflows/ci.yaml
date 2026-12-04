@@ -43,7 +43,6 @@ jobs:
       - name: Lint
         run: nix develop -c just lint
 
-      # この repo だけで評価できることを確かめる
       - name: Eval quokka
         run: nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
 

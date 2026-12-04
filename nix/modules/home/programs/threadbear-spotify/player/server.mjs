@@ -1,12 +1,10 @@
-// Spotify mini player for Threadbear's Spotify panel: a page plus a tiny API over the desktop app's AppleScript.
-// Run by launchd (see ../default.nix); listens on loopback only.
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 
 const PORT = 6431;
 const page = new URL("./index.html", import.meta.url);
-const SEP = "\u001f"; // unit separator: never in a track name, unlike tab
+const SEP = "\u001f";
 const NOW = `if application "Spotify" is running then tell application "Spotify"
   if player state is stopped then return "stopped"
   set s to ASCII character 31
@@ -26,7 +24,6 @@ async function now() {
 }
 
 createServer(async (req, res) => {
-  // Loopback names only: stops DNS-rebinding pages from reading or driving this.
   if (!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host ?? "")) return res.writeHead(403).end();
   const send = (code, body, type = "application/json") =>
     res.writeHead(code, { "content-type": type, "cache-control": "no-store" }).end(typeof body === "string" ? body : JSON.stringify(body));

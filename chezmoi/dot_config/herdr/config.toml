@@ -43,21 +43,5 @@ type = "plugin_action"
 command = "chmarax.herdr-nvim.pick-file"
 description = "open file from agent output"
 
-# [[keys.command]]
-# key = "prefix+shift+e"
-# type = "popup"
-# command = "~/.config/herdr/nvim-open.sh"
-# description = "open cwd in nvim"
-# width = "90%"
-# height = "90%"
-#
-# [[keys.command]]
-# key = "prefix+shift+o"
-# type = "popup"
-# command = "~/.config/herdr/nvim-open.sh clip"
-# description = "open selected path in nvim"
-# width = "90%"
-# height = "90%"
-
 [session]
 resume_agents_on_restore = false

@@ -19,23 +19,19 @@ in
     stateVersion = "26.05";
 
     packages = with pkgs; [
-      # dotfiles dev tools
       statix
       deadnix
       nixfmt
       just
 
-      # chezmoi
       chezmoi
 
-      # git
       gh
       ghq
       lazygit
       git-wt
       hunk
 
-      # essentials
       fish
       coreutils
       neovim
@@ -48,7 +44,6 @@ in
       watch
       zellij
 
-      # utilities
       btop
       fastfetch
       imagemagick
@@ -57,7 +52,6 @@ in
       yt-dlp
       obsidian
 
-      # dev tools
       shellcheck
       shfmt
       actionlint
@@ -78,11 +72,9 @@ in
       catppuccin-whiskers
       catppuccin-catwalk
 
-      # fonts
       udev-gothic
       udev-gothic-nf
 
-      # AI
       llmAgents.amp
       llmAgents.codex
       llmAgents.claude-code
@@ -93,7 +85,6 @@ in
       llmAgents.crit
       llmAgents.skills
 
-      # 1Password
       _1password-cli
     ];
 
@@ -108,7 +99,6 @@ in
     };
   };
 
-  # Hex の AI 書き直しは OpenCode の background server が必要だが、Hex は自分で起動しないため常駐させる
   launchd.agents.opencode-service = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
@@ -172,7 +162,6 @@ in
     };
   };
 
-  # colima は macOS 専用。Linux（quokka）はネイティブの docker.service を使うため有効化しない。
   services.colima = {
     enable = pkgs.stdenv.hostPlatform.isDarwin;
     # profiles を定義するとモジュール既定の default プロファイルが丸ごと置き換わるため、既定値も再指定する
@@ -180,7 +169,6 @@ in
       isActive = true;
       isService = true;
       setDockerHost = true;
-      # 既存の colima.yaml とファイル衝突しないようにマージする
       mutableSettings = true;
       settings = {
         cpu = 4;

@@ -24,7 +24,6 @@ let
 in
 {
   flake = {
-    # 他の flake から使う部品
     darwinModules.mac = mac;
 
     homeConfigurations."suree" = inputs.home-manager.lib.homeManagerConfiguration {

@@ -5,27 +5,21 @@ export LC_TIME=C
 export VISUAL="nvim"
 export EDITOR="nvim"
 
-# starship
 eval "$(starship init zsh)"
 
-# sheldon
 eval "$(sheldon source)"
 
-# zsh-history-substring-search
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 
-# zsh customizations
 zstyle ':completion:*' menu select
 
-# zsh-abbr
 (( ${#ABBR_REGULAR_USER_ABBREVIATIONS} )) && {
   ZSH_HIGHLIGHT_HIGHLIGHTERS+=(regexp)
   ZSH_HIGHLIGHT_REGEXP=('^[[:blank:][:space:]]*('${(j:|:)${(Qk)ABBR_REGULAR_USER_ABBREVIATIONS}}')$' 'fg=green')
   ZSH_HIGHLIGHT_REGEXP+=('[[:<:]]('${(j:|:)${(Qk)ABBR_GLOBAL_USER_ABBREVIATIONS}}')$' 'fg=cyan')
 }
 
-# aliases
 alias ls='LC_COLLATE=C ls --color=auto --human-readable --group-directories-first -F'
 alias grep='grep --color=auto'
 alias dc='docker compose'
@@ -33,37 +27,27 @@ alias update='brew update;brew upgrade;brew cleanup'
 alias update-sheldon='sheldon lock --update'
 alias update-all='update && update-sheldon'
 
-# fnm
 eval "$(fnm env --use-on-cd --shell zsh --version-file-strategy=recursive --corepack-enabled)"
 
 fpath=(~/.zsh/completion $fpath)
-# 補完初期化
 autoload -Uz compinit
 compinit
 
-# gh のトークンを環境変数でも使う
 export GITHUB_TOKEN=$(gh auth token)
 
-# GitHub MCP用
 export GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_TOKEN
 
 . "$HOME/.local/bin/env"
 
-# local secrets
 [[ -f "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"
-# 別 flake が置くマシン固有の設定
 [[ -f "$HOME/.config/zsh/local.zsh" ]] && source "$HOME/.config/zsh/local.zsh"
 
-# Claude Code関連
 alias ccusage="bunx ccusage@latest"
 
-# difit
 alias difit="fnm exec --using=24 npx difit@latest"
 
-# Codex CLI
 eval "$(codex completion zsh)"
 
-# Cursor CLI
 export PATH="$HOME/.local/bin:$PATH"
 
 # pnpm
@@ -74,10 +58,8 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-# git-wt
 eval "$(git wt --init zsh)"
 
-# agmsg Codex monitor
 case ":$PATH:" in
 *":$HOME/.agents/bin:"*) ;;
 *) export PATH="$HOME/.agents/bin:$PATH" ;;

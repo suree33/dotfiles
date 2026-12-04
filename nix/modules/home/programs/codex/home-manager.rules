@@ -1,4 +1,3 @@
-# シェルの基本的な環境確認
 prefix_rule(
     pattern = ["date"],
     decision = "allow",
@@ -12,7 +11,6 @@ prefix_rule(
     ]
 )
 
-# ディレクトリやファイル情報の確認
 prefix_rule(
     pattern = [["tree", "du"]],
     decision = "allow",
@@ -27,7 +25,6 @@ prefix_rule(
     ]
 )
 
-# gh 読み取り系 PR
 prefix_rule(
     pattern = ["gh", "pr", ["view", "diff", "list", "status", "checks"]],
     decision = "allow",
@@ -42,7 +39,6 @@ prefix_rule(
     ]
 )
 
-# gh PR 作成
 prefix_rule(
     pattern = ["gh", "pr", "create"],
     decision = "allow",
@@ -57,7 +53,6 @@ prefix_rule(
     ]
 )
 
-# gh 読み取り系 Issue
 prefix_rule(
     pattern = ["gh", "issue", ["view", "list", "status"]],
     decision = "allow",
@@ -74,7 +69,6 @@ prefix_rule(
     ]
 )
 
-# gh 読み取り系 Repository
 prefix_rule(
     pattern = ["gh", "repo", "view"],
     decision = "allow",
@@ -90,7 +84,6 @@ prefix_rule(
     ]
 )
 
-# gh 読み取り系 Actions run
 prefix_rule(
     pattern = ["gh", "run", ["view", "list"]],
     decision = "allow",
@@ -106,7 +99,6 @@ prefix_rule(
     ]
 )
 
-# gh 読み取り系 Workflow
 prefix_rule(
     pattern = ["gh", "workflow", ["view", "list"]],
     decision = "allow",
@@ -122,7 +114,6 @@ prefix_rule(
     ]
 )
 
-# gh release 系
 prefix_rule(
     pattern = ["gh", "release", ["view", "list", "download", "create", "edit", "delete", "upload"]],
     decision = "allow",
@@ -139,7 +130,6 @@ prefix_rule(
     not_match = []
 )
 
-# gh 認証状態の確認
 prefix_rule(
     pattern = ["gh", "auth", "status"],
     decision = "allow",
@@ -154,7 +144,6 @@ prefix_rule(
     ]
 )
 
-# git 読み取り系
 prefix_rule(
     pattern = ["git", ["rev-parse", "ls-files", "blame"]],
     decision = "allow",
@@ -172,7 +161,6 @@ prefix_rule(
     ]
 )
 
-# git リモートURL確認
 prefix_rule(
     pattern = ["git", "remote", "get-url"],
     decision = "allow",
@@ -187,7 +175,6 @@ prefix_rule(
     ]
 )
 
-# git config 読み取り
 prefix_rule(
     pattern = ["git", "config", "--get"],
     decision = "allow",
@@ -202,7 +189,6 @@ prefix_rule(
     ]
 )
 
-# git の通常コミット作業
 prefix_rule(
     pattern = ["git", ["add", "commit"]],
     decision = "allow",
@@ -219,7 +205,6 @@ prefix_rule(
     ]
 )
 
-# git switch での作業ブランチ作成
 prefix_rule(
     pattern = ["git", "switch", "-c"],
     decision = "allow",
@@ -234,7 +219,6 @@ prefix_rule(
     ]
 )
 
-# git checkout での作業ブランチ作成
 prefix_rule(
     pattern = ["git", "checkout", "-b"],
     decision = "allow",
@@ -249,7 +233,6 @@ prefix_rule(
     ]
 )
 
-# git の通常 push
 prefix_rule(
     pattern = ["git", "push"],
     decision = "allow",
@@ -264,7 +247,6 @@ prefix_rule(
     ]
 )
 
-# 履歴を書き換える push は都度確認
 prefix_rule(
     pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
     decision = "prompt",
@@ -280,7 +262,6 @@ prefix_rule(
     ]
 )
 
-# Codex CLI レビュー
 prefix_rule(
     pattern = ["codex", "review"],
     decision = "allow",
@@ -295,7 +276,6 @@ prefix_rule(
     ]
 )
 
-# CodeRabbit CLI
 prefix_rule(
     pattern = ["coderabbit"],
     decision = "allow",

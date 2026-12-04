@@ -1,7 +1,5 @@
 name: Publish updates
 
-# 同じ実行の update ジョブが上げた更新案（artifact update-<kind>-*）を、1 件ずつ PR にして auto-merge を有効にする。
-# App のトークンはこのジョブだけが持つ。上流のコードは動かさず、git と gh だけを使う
 on:
   workflow_call:
     inputs:
@@ -33,10 +31,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # この attempt の update ジョブが上げた artifact だけを、1 つずつ <artifact 名>/ に落とす。
       # 再実行では同じ run に前の attempt の artifact が残るので、作られた時刻で分ける。
-      # artifact は信用しないので、必要な 3 ファイルの中身だけを上限付きで取り出す（リンクも中身の文字列として出る）。
-      # 取れなかった分は空のディレクトリを残し、publish で失敗に数える
       - name: Download proposals
         env:
           GH_TOKEN: ${{ github.token }}

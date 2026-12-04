@@ -1,5 +1,3 @@
-# crates.io の公開版をビルドする（`cargo install firecrawl-local` と同じソース・同じ Cargo.lock）。
-# 更新は `just update-packages`（`just up` からも呼ばれる）。手で書き換えない。
 {
   lib,
   rustPlatform,
@@ -26,7 +24,6 @@ rustPlatform.buildRustPackage rec {
     zstd
   ];
 
-  # テストはネットワークとブラウザを使うため、ビルド時には走らせない
   doCheck = false;
 
   meta = {
@@ -34,7 +31,6 @@ rustPlatform.buildRustPackage rec {
     homepage = "https://github.com/firecrawl/firecrawl/tree/main/apps/local";
     license = lib.licenses.agpl3Only;
     mainProgram = "firecrawl-local";
-    # quokka でしかビルドを確かめていない。darwin で使うなら確かめてから広げる
     platforms = lib.platforms.linux;
   };
 }

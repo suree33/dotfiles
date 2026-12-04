@@ -1,25 +1,18 @@
 auto-update-channel = stable
 
-# font
 font-family = 0xProto Nerd Font
 font-family = UDEV Gothic NF
-# font-size = 15
 
-# theme
 theme = light:Catppuccin Latte,dark:Catppuccin Mocha
 
-# quick terminal
 quick-terminal-position = center
 quick-terminal-size = 1700px,50%
 quick-terminal-screen = macos-menu-bar
 quick-terminal-animation-duration = 0
-# quick-terminal-space-behavior = remain
 keybind = cmd+ctrl+`=toggle_quick_terminal
 keybind = global:cmd+ctrl+`=toggle_quick_terminal
 
-# global hotkeys
 keybind = global:opt+enter=new_window
 
-# background
 background-opacity = 1.00
 background-blur = true

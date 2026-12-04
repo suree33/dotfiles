@@ -1,15 +1,8 @@
-# flake input を 1 つ更新し、変わったら更新案を $PROPOSAL_DIR に書く。
-# PR は出さない。App のトークンを持つ publish ジョブ（scripts/ci/publish-updates.sh）が出す。
 # ryoppippi/dotfiles の .github/actions/update-flake-input（79e32fb, MIT, Copyright (c) 2022 Ryotaro "Justin" Kimura）を元にしている。
-#
-# 入力（環境変数）: INPUT_NAME, INPUT_TYPE, INPUT_OWNER, INPUT_REPO, INPUT_REF, CURRENT_VERSION, SKIP_DELAY,
-#   MIN_AGE_DAYS, PROPOSAL_DIR, GH_TOKEN（上流のコミット履歴を引く読み取り用）
-# 出力: $PROPOSAL_DIR/{title,body.md,changes.patch}、$GITHUB_OUTPUT に updated=true|false
 
 use flake-inputs.nu [root-input aged-commit]
 
 const GITHUB_DATE = '%Y-%m-%dT%H:%M:%SZ'
-# PR タイトルに版を出すパッケージ。それ以外の input はリビジョンだけを出す
 const TRACKED_PACKAGES = {
     llm-agents: [amp claude-code codex crit herdr opencode2 pi]
 }
@@ -18,7 +11,6 @@ def github-output [outputs: record] {
     $outputs | items {|key, value| $"($key)=($value)\n" } | str join | save --append $env.GITHUB_OUTPUT
 }
 
-# flake.lock にいま記録されている input の `locked`
 def locked-input [name: string]: nothing -> record {
     nix flake metadata --json --no-write-lock-file
     | from json
@@ -33,7 +25,6 @@ def flake-ref [locked: record]: nothing -> string {
     $"github:($locked.owner? | default '')/($locked.repo? | default '')/($locked.rev? | default '')"
 }
 
-# input がパッケージを消したり改名したりしうるので、評価の失敗は「この版には無い」と扱う
 def package-version [flake_ref: string, package: string]: nothing -> string {
     try { nix eval --raw $"($flake_ref)#packages.x86_64-linux.($package).version" } catch { '' }
 }
@@ -45,7 +36,6 @@ def package-versions [flake_ref: string, packages: list<string>]: nothing -> rec
     | reduce --fold {} {|entry, versions| $versions | insert $entry.name $entry.version }
 }
 
-# 版が変わったパッケージ。片側にしか無いものは前後の組が無いので出さない
 def render-version-diff [before: record, after: record]: nothing -> string {
     $after
     | items {|package, version| {package: $package, before: ($before | get -o $package), after: $version} }
@@ -71,7 +61,6 @@ def has-changes [path: string]: nothing -> bool {
     (git diff --quiet -- $path | complete | get exit_code) != 0
 }
 
-# 更新しないことを報告して終わる。flake.lock は触らない
 def skip [reason: string] {
     print $reason
     github-output {updated: false}
@@ -86,7 +75,6 @@ def write-proposal [
     versions_after: record
     version_diff: string
 ] {
-    # 版が動いたときは、リビジョンより版のほうが伝わるのでタイトルに出す
     let title = match $version_diff {
         '' => $"chore\(nix): update flake input ($name) to ($new_version)"
         $diff => $"chore\(nix): update ($name) \(($diff))"
@@ -144,8 +132,6 @@ def main [] {
     let versions_before = (package-versions (flake-ref $before) $packages)
     if ($packages | is-not-empty) { print $"Current package versions: ($versions_before)" }
 
-    # 新しすぎるコミットを flake.lock に書いてから戻すより、先に取り込む版を決める。
-    # 公開からの日数は GitHub の履歴で確かめるので、GitHub 以外の input は待つ設定なら上げない
     let target = if $skip_delay {
         {status: 'skipped'}
     } else if $env.INPUT_TYPE != 'github' or ($owner | is-empty) or ($repo | is-empty) {
@@ -156,7 +142,6 @@ def main [] {
 
     match $target.status {
         'none' => (skip $"No commit older than ($min_age) found. Skipping update.")
-        # 公開からの日数を確かめられない回は、最新に上げずに見送る
         'unavailable' => (skip '::warning::Could not query commit history. Skipping update.')
         'found' => {
             print $"Target revision: ($target.sha | str substring ..<8) from (utc-timestamp $target.date)"
