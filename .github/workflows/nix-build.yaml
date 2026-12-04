@@ -1,0 +1,106 @@
+name: 'CI: Nix build'
+
+# ryoppippi/dotfiles の nix-build.yaml に合わせている。
+# ランナーは ubuntu-26.04-arm を ubuntu-24.04-arm にしている（このリポジトリの actionlint がまだ 26.04 を知らないため）。
+# ジョブの name（Build / Tirith）は main の ruleset の required checks と一致させている。
+# Nix に触れない PR でも build-ubuntu は走らせ、ステップだけ飛ばして check を返す
+# （workflow の paths で絞ると check が来ないまま auto-merge が止まる）。
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    # pull_request では paths-filter が API で変更ファイルを取る
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      nix: ${{ steps.filter.outputs.nix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            nix:
+              - 'flake.nix'
+              - 'flake.lock'
+              - 'nix/**'
+              - '.github/workflows/nix-build.yaml'
+              - '.github/actions/setup-nix/**'
+
+  # 隠し文字（bidi 制御、Unicode tags、ゼロ幅文字）や AI 向け設定ファイルへの仕込みを、ビルドの前に探す。
+  # high では日本語の「。」が confusable と判定されるので、critical で落とす。
+  # tirith の終了コード: 0 = 検出なし、1 = 閾値以上を検出、2 = 閾値未満だけ検出（通す）
+  security:
+    name: Tirith
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix
+
+      - name: Install tirith
+        run: nix profile install --inputs-from . nixpkgs#tirith
+
+      - name: Scan repository
+        run: |
+          set +e
+          tirith scan . --exclude '.git/**' --exclude '*.pdf' --ci --fail-on critical
+          rc=$?
+          if [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]; then
+            exit 0
+          fi
+          exit "$rc"
+
+  build-ubuntu:
+    name: Build
+    needs: [changes, security]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 90
+    steps:
+      - name: Skip if no Nix changes
+        if: needs.changes.outputs.nix != 'true' && github.event_name != 'workflow_dispatch'
+        run: echo "No Nix-related changes detected, skipping build"
+
+      - name: Checkout repository
+        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Nix
+        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        uses: ./.github/actions/setup-nix
+
+      - name: Build Linux (Home Manager) configuration
+        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          nix build .#homeConfigurations.suree.activationPackage \
+            --print-build-logs \
+            --show-trace
