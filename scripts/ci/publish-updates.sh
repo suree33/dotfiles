@@ -8,7 +8,7 @@
 # その種類で変えてよいパスの外に触れる差分は、index に当てたあとの実際の変更で調べて捨てる。
 #   flake    update-flake-<input>   → flake.lock の書き換えだけ
 #   package  update-package-<name>  → main にある nix/packages/<name>/ の下の既存ファイルの、版とハッシュの行だけ
-#            （nix/packages は CODEOWNERS の外なので、ビルド手順の変更が承認なしでマージされないようにする）
+#            （nix/packages の変更は承認なしでマージされるので、ビルド手順を変えさせない）
 # 更新案は最新の main に当て直す。update ジョブの実行中に main が進んでいても、古い main に戻した PR にしない。
 # 1 件が失敗しても残りは続け、最後に非 0 で終わる。
 
