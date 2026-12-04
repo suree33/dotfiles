@@ -1,0 +1,95 @@
+name: Publish updates
+
+# 同じ実行の update ジョブが上げた更新案（artifact update-<kind>-*）を、1 件ずつ PR にして auto-merge を有効にする。
+# App のトークンはこのジョブだけが持つ。上流のコードは動かさず、git と gh だけを使う
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: flake か package。受け付ける更新案の種類と、変えてよいパスを決める
+        required: true
+        type: string
+    secrets:
+      app-client-id:
+        required: true
+      app-private-key:
+        required: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publish:
+    name: Open PRs
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # この attempt の update ジョブが上げた artifact だけを、1 つずつ <artifact 名>/ に落とす。
+      # 再実行では同じ run に前の attempt の artifact が残るので、作られた時刻で分ける。
+      # artifact は信用しないので、必要な 3 ファイルの中身だけを上限付きで取り出す（リンクも中身の文字列として出る）。
+      # 取れなかった分は空のディレクトリを残し、publish で失敗に数える
+      - name: Download proposals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: repos/${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          dir="$RUNNER_TEMP/proposals"
+          limit=1048576
+          mkdir -p "$dir"
+          started=$(gh api "$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT" --jq .run_started_at)
+          gh api --paginate "$REPO/actions/runs/$RUN_ID/artifacts" --jq ".artifacts[]
+            | select((.name | startswith(\"update-$KIND-\")) and .created_at >= \"$started\")
+            | \"\(.id)\t\(.name)\t\(.size_in_bytes)\"" |
+            while IFS=$'\t' read -r id name size; do
+              mkdir -p "$dir/$name"
+              tmp=$(mktemp -d)
+              ok=false
+              if [ "$size" -le "$limit" ] && gh api "$REPO/actions/artifacts/$id/zip" > "$tmp/a.zip"; then
+                ok=true
+                for f in title body.md changes.patch; do
+                  unzip -p "$tmp/a.zip" "$f" | head -c "$((limit + 1))" > "$tmp/$f" || ok=false
+                  [ "$(wc -c < "$tmp/$f")" -le "$limit" ] || ok=false
+                done
+              fi
+              if $ok; then
+                mv "$tmp/title" "$tmp/body.md" "$tmp/changes.patch" "$dir/$name/"
+              else
+                echo "::warning::$name を取れませんでした"
+              fi
+              rm -rf "$tmp"
+            done
+
+      # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、required checks を待つ auto-merge が進まないため
+      - name: Create App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open PRs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          bot="${APP_SLUG}[bot]"
+          id=$(gh api "/users/${bot}" --jq .id)
+          git config user.name "$bot"
+          git config user.email "${id}+${bot}@users.noreply.github.com"
+          gh auth setup-git
+          scripts/ci/publish-updates.sh "$KIND" "$RUNNER_TEMP/proposals"

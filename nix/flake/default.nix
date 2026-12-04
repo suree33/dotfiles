@@ -34,6 +34,7 @@
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           just
+          nushell
           nixfmt-rfc-style
           statix
           deadnix

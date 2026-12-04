@@ -29,7 +29,7 @@ update *args:
 update-packages *names:
   ./scripts/update-packages.sh {{names}}
 
-# CI（.github/workflows/upgrade.yaml）も main に push するので、未 push のコミットは rebase で載せ直して pull する
+# 更新 PR（.github/workflows/update-*.yaml）が main にマージされるので、未 push のコミットは rebase で載せ直して pull する
 sync:
   #!/usr/bin/env bash
   set -euo pipefail

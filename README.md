@@ -46,7 +46,14 @@ just update         # nix flake update
 just upgrade        # pull（rebase）+ 設定を適用 + 古い世代を削除
 ```
 
-flake.lock と自作パッケージは `.github/workflows/upgrade.yaml` が毎日更新し、GitHub App の名前で PR を出して auto-merge を有効にする。マージは main の ruleset の required status checks が通ってから行われる。リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置き、承認を必須にする ruleset の bypass にその App を入れておく。
+更新は GitHub Actions が行い、更新 1 件ごとに GitHub App の名前で PR を出して auto-merge を有効にする。マージは main の ruleset の required status checks が通ってから行われる。
+
+- flake input は input ごとに 1 PR にする。`update-flake.yaml` は毎日 06:00 JST に、公開から 3 日経ったコミットまで上げる。`update-flake-frequent.yaml` は 3 時間ごとに、待たずに最新まで上げる。どちらで上げるかは `scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` で決める。
+- 自作パッケージはパッケージごとに 1 PR にする。`update-packages.yaml` が毎週月曜 06:30 JST に上げる。
+- ワークフローが使う Actions は、Dependabot が公開から 3 日経った版に上げ、`dependabot-auto-merge.yaml` が auto-merge を有効にする。
+- 更新 PR が main に入るたびに、`auto-rebase.yaml` が残りの更新 PR を main に rebase する。
+
+リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置く。App には Contents と Pull requests の read/write だけを付ける。
 
 ### CI
 

@@ -1,6 +1,11 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    # 公開から 3 日経った版だけを上げる（flake input の stable と同じ）
+    cooldown:
+      default-days: 3
+    # 同じワークフローを変える PR が並ぶと、先のマージで後の auto-merge が外れることがあるので 1 件ずつ出す
+    open-pull-requests-limit: 1

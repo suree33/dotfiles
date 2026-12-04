@@ -1,0 +1,93 @@
+name: Update packages
+
+# 自作パッケージ（nix/packages）をパッケージごとに更新し、パッケージごとの PR を出す。
+# nix-update とビルドはパッケージの system のランナーで行う。そのランナーには App のトークンを置かない
+on:
+  schedule:
+    - cron: "30 21 * * 0" # 月曜 06:30 JST
+  workflow_dispatch:
+  # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
+  pull_request:
+    paths:
+      - .github/workflows/update-packages.yaml
+      - .github/workflows/_publish-updates.yaml
+      - scripts/ci/**
+      - scripts/update-packages.sh
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NIX_CONFIG: |
+    accept-flake-config = true
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Discover
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+
+      - name: Discover packages
+        id: discover
+        run: |
+          matrix=$(nix eval --json .#packages --apply 'builtins.mapAttrs (_: builtins.attrNames)' | jq -c '
+            {"x86_64-linux": "ubuntu-latest", "aarch64-darwin": "macos-latest"} as $runners
+            | {include: [to_entries[] | select($runners[.key]) | {runner: $runners[.key], name: .value[]}]}')
+          echo "$matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  update:
+    name: Update ${{ matrix.name }}
+    needs: discover
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+
+      - name: Update package
+        id: update
+        env:
+          NAME: ${{ matrix.name }}
+          PROPOSAL_DIR: ${{ runner.temp }}/proposal
+        run: nix develop -c scripts/ci/update-package.sh "$NAME"
+
+      - if: steps.update.outputs.updated == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-package-${{ matrix.name }}
+          path: ${{ runner.temp }}/proposal
+
+  publish:
+    name: Publish
+    needs: update
+    if: ${{ !cancelled() && needs.update.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/_publish-updates.yaml
+    with:
+      kind: package
+    secrets:
+      app-client-id: ${{ secrets.UPGRADE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.UPGRADE_APP_PRIVATE_KEY }}
