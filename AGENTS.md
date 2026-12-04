@@ -11,9 +11,11 @@ just switch     # 設定を適用（home-manager switch --flake .）。Linux 用
 just dry-run    # just switch の dry-run
 just news       # Home Manager の更新情報を確認
 just update     # nix flake update
-just upgrade    # update + 自作パッケージの更新 + 設定を適用 + flake.lock を push
+just upgrade    # pull（rebase）+ 設定を適用 + 古い世代を削除
 just update-packages [name...]  # 自作パッケージを nix-update で最新版へ（ビルドに失敗したら元に戻す）
 ```
+
+flake.lock と自作パッケージは `.github/workflows/upgrade.yaml` が毎日更新し、GitHub App のトークンで main に push する。リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置き、その App を main の ruleset の bypass に入れておく。
 
 ### CI系
 

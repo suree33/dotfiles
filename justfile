@@ -29,7 +29,7 @@ update *args:
 update-packages *names:
   ./scripts/update-packages.sh {{names}}
 
-# 作業中の変更を upgrade のコミットに混ぜないよう、きれいな状態で pull する
+# CI（.github/workflows/upgrade.yaml）も main に push するので、未 push のコミットは rebase で載せ直して pull する
 sync:
   #!/usr/bin/env bash
   set -euo pipefail
@@ -38,7 +38,7 @@ sync:
     git status --short >&2
     exit 1
   fi
-  git pull --ff-only
+  git pull --rebase
 
 push-lock:
   #!/usr/bin/env bash
@@ -46,21 +46,11 @@ push-lock:
   git add -u -- flake.lock nix/packages
   if ! git diff --cached --quiet; then git commit -m "chore(nix): upgrade" && git push; fi
 
-upgrade *args:
-  #!/usr/bin/env bash
-  set -euo pipefail
+# lock と自作パッケージの更新は CI が行うので、取り込んで適用する
+upgrade:
   just sync
-  just update {{args}}
-  # 失敗したパッケージは元の版に戻っているので、残りの更新は続ける
-  packages_ok=true
-  just update-packages || packages_ok=false
   just switch
-  just push-lock
   just clean
-  if [ "$packages_ok" = false ]; then
-    echo "upgrade: 更新できなかった自作パッケージがあります（上の一覧を参照）" >&2
-    exit 1
-  fi
 
 alias up := upgrade
 

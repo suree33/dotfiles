@@ -1,0 +1,119 @@
+name: Upgrade
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
+  workflow_dispatch:
+  # このファイルを変える PR では、push せずに通しで試す
+  pull_request:
+    paths:
+      - .github/workflows/upgrade.yaml
+
+concurrency:
+  group: upgrade
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NIX_CONFIG: |
+    accept-flake-config = true
+
+permissions:
+  contents: read
+
+jobs:
+  # 自作パッケージは system ごとに分かれていて、update-packages はそのマシンの分しか扱えない。
+  # Linux の分をここで更新し、差分を macOS のジョブに渡す
+  linux:
+    name: Update (Linux)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      packages: ${{ steps.packages.outcome }}
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: NixOS/nix-installer-action@main
+
+      - name: Update flake.lock
+        run: nix develop -c just update
+
+      # 失敗したパッケージは元の版に戻っているので、残りの更新は続ける
+      - name: Update packages
+        id: packages
+        continue-on-error: true
+        run: nix develop -c just update-packages
+
+      - name: Save diff
+        run: git diff --binary HEAD -- flake.lock nix/packages > "$RUNNER_TEMP/upgrade.patch"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upgrade-patch
+          path: ${{ runner.temp }}/upgrade.patch
+
+  macos:
+    name: Update, build and push (macOS)
+    needs: linux
+    runs-on: macos-latest
+    permissions:
+      contents: read
+
+    steps:
+      # push は App のトークンで行う。checkout が GITHUB_TOKEN の認証ヘッダを残すと、そちらが使われる
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@main
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: upgrade-patch
+          path: ${{ runner.temp }}
+
+      - name: Apply Linux diff
+        run: if [ -s "$RUNNER_TEMP/upgrade.patch" ]; then git apply "$RUNNER_TEMP/upgrade.patch"; fi
+
+      - name: Update packages
+        id: packages
+        continue-on-error: true
+        run: nix develop -c just update-packages
+
+      # ビルドが通らなければ何も push しない
+      - name: Build
+        run: nix develop -c just build-ci
+
+      # main の ruleset を飛ばせるトークンなので、取り込んだ上流のコードのビルドが済んでから作る
+      - name: Create App token
+        id: app-token
+        if: github.event_name != 'pull_request'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.UPGRADE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPGRADE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      # git push の認証は gh が GH_TOKEN から行うので、トークンを .git/config に書かない
+      - name: Push
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          bot="${APP_SLUG}[bot]"
+          id=$(gh api "/users/${bot}" --jq .id)
+          git config user.name "$bot"
+          git config user.email "${id}+${bot}@users.noreply.github.com"
+          gh auth setup-git
+          nix develop -c just push-lock
+
+      # 失敗を続行したパッケージの分を、push を済ませてからジョブの失敗として出す
+      - name: Report package failures
+        if: steps.packages.outcome == 'failure' || needs.linux.outputs.packages == 'failure'
+        run: |
+          echo "::error::更新できなかった自作パッケージがあります（各ジョブの Update packages のログを参照）。更新できた分は push しています"
+          exit 1
