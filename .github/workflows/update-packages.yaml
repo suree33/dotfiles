@@ -4,7 +4,8 @@ name: Update packages
 # nix-update とビルドはパッケージの system のランナーで行う。そのランナーには App のトークンを置かない
 on:
   schedule:
-    - cron: "30 21 * * 0" # 月曜 06:30 JST
+    - cron: "30 6 * * 1"
+      timezone: "Asia/Tokyo"
   workflow_dispatch:
   # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
   pull_request:
