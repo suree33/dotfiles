@@ -1,0 +1,6 @@
+paths:
+  .github/workflows/upgrade.yaml:
+    # shortcut: actionlint に同梱の定義が古く、create-github-app-token@v3 の client-id（app-id の後継）を知らない。actionlint が追いついたら消す
+    ignore:
+      - 'missing input "app-id" which is required by action "actions/create-github-app-token@v3"'
+      - 'input "client-id" is not defined in action "actions/create-github-app-token@v3"'
