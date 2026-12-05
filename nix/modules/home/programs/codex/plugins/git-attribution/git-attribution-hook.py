@@ -9,7 +9,19 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import TypedDict
+
+
+class BashToolInput(TypedDict):
+    command: str
+
+
+class PreToolUsePayload(TypedDict):
+    session_id: str
+    hook_event_name: str
+    model: str
+    tool_name: str
+    tool_input: BashToolInput
 
 
 CODEX_TRAILER = re.compile(
@@ -38,7 +50,7 @@ def state_database() -> Path:
     return Path(root).expanduser() / "state_5.sqlite" if root else Path.home() / ".codex/state_5.sqlite"
 
 
-def thread_settings(payload_session_id: object = None) -> Tuple[Optional[str], Optional[str]]:
+def thread_settings(payload_session_id: object = None) -> tuple[str | None, str | None]:
     thread_id = os.environ.get("CODEX_THREAD_ID", "")
     if not THREAD_ID.fullmatch(thread_id) and isinstance(payload_session_id, str):
         thread_id = payload_session_id
@@ -66,7 +78,7 @@ def thread_settings(payload_session_id: object = None) -> Tuple[Optional[str], O
     return row[0], row[1]
 
 
-def model_label(slug: Optional[str]) -> Optional[str]:
+def model_label(slug: str | None) -> str | None:
     if not slug or not MODEL_SLUG.fullmatch(slug):
         return None
 
@@ -88,7 +100,18 @@ def coauthor(payload_model: object = None, payload_session_id: object = None) ->
     return "Codex"
 
 
-def rewrite_commit(command: str, trailer: str) -> Optional[str]:
+def is_plain_git_commit(arguments: list[str]) -> bool:
+    if arguments[:2] != ["git", "commit"]:
+        return False
+    return not any(
+        (argument and all(character in "();<>|&" for character in argument))
+        or argument.startswith(("#", "~"))
+        or any(character in argument for character in "*?[{}")
+        for argument in arguments
+    )
+
+
+def rewrite_commit(command: str, trailer: str) -> str | None:
     if "\n" in command or "$" in command or "`" in command:
         return None
     try:
@@ -98,15 +121,7 @@ def rewrite_commit(command: str, trailer: str) -> Optional[str]:
         arguments = list(lexer)
     except ValueError:
         return None
-    if len(arguments) < 2 or arguments[:2] != ["git", "commit"]:
-        return None
-    if any(
-        (argument and all(character in "();<>|&" for character in argument))
-        or argument.startswith("#")
-        or argument.startswith("~")
-        or any(character in argument for character in "*?[{}")
-        for argument in arguments
-    ):
+    if not is_plain_git_commit(arguments):
         return None
 
     commit_arguments = arguments[2:]
@@ -223,7 +238,7 @@ def normalize_message(trailer: str, message_file: Path) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def run_hook(payload: dict[str, object], environment: dict[str, str]) -> str:
+def run_hook(payload: PreToolUsePayload, environment: dict[str, str]) -> str:
     previous = os.environ.copy()
     try:
         os.environ.clear()
@@ -254,8 +269,10 @@ def self_test() -> None:
     assert rewrite_commit("git commit --allow-empty --no-edit", trailer) is None
     assert rewrite_commit("git commit --amend --no-edit -m test", trailer) is None
     assert rewrite_commit("git commit -m test -- file.txt", trailer) is None
-    assert "fix#123" in rewrite_commit("git commit -m fix#123", trailer)
-    assert "-am test" in rewrite_commit("git commit -am test", trailer)
+    hashed = rewrite_commit("git commit -m fix#123", trailer)
+    assert hashed is not None and "fix#123" in hashed
+    amended = rewrite_commit("git commit -am test", trailer)
+    assert amended is not None and "-am test" in amended
 
     with tempfile.TemporaryDirectory(prefix="codex-git-attribution-") as temporary:
         root = Path(temporary)
@@ -281,9 +298,11 @@ def self_test() -> None:
 
         environment = os.environ.copy()
         environment.update({"CODEX_SQLITE_HOME": str(root), "CODEX_THREAD_ID": thread_id})
-        payload: dict[str, object] = {
+        payload: PreToolUsePayload = {
             "session_id": thread_id,
+            "hook_event_name": "PreToolUse",
             "model": "gpt-5.6-sol",
+            "tool_name": "Bash",
             "tool_input": {
                 "command": "git commit -m test -m 'Co-authored-by: Alice <alice@example.com>' -m 'Co-authored-by: Codex <noreply@openai.com>'"
             },
