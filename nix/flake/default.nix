@@ -35,6 +35,8 @@
           nixfmt-rfc-style
           statix
           deadnix
+          actionlint
+          shellcheck
           inputs.home-manager.packages.${system}.default
         ];
       };

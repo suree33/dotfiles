@@ -55,6 +55,9 @@ lint *args:
   statix check {{ if args == "" { "" } else { "-- " + args } }}
   deadnix {{ if args == "" { "." } else { args } }}
 
+test:
+  nu scripts/ci/flake-inputs.test.nu
+
 ci *args:
   just fmt {{args}}
   just lint {{args}}

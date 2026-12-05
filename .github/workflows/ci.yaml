@@ -4,10 +4,9 @@ on:
   push:
     branches:
       - main
-    paths-ignore: &ignored
+    paths-ignore:
       - "chezmoi/**"
   pull_request:
-    paths-ignore: *ignored
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,9 +27,6 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
 
     steps:
       - &checkout
@@ -42,6 +38,9 @@ jobs:
 
       - name: Lint
         run: nix develop -c just lint
+
+      - name: Test CI scripts
+        run: nix develop -c just test
 
       - name: Eval quokka
         run: nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
@@ -55,6 +54,7 @@ jobs:
 
     steps:
       - *checkout
+      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
 
       - name: Actionlint
-        run: docker run --rm -v "$(pwd):$(pwd)" -w "$(pwd)" rhysd/actionlint:latest -color
+        run: nix develop -c actionlint -color
