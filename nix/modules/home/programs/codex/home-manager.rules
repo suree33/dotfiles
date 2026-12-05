@@ -115,19 +115,37 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", "release", ["view", "list", "download", "create", "edit", "delete", "upload"]],
+    pattern = ["gh", "release", ["view", "list", "download"]],
     decision = "allow",
-    justification = "GitHub CLI release commands are always allowed",
+    justification = "GitHub CLI release read-only commands are always allowed",
     match = [
         "gh release list",
         "gh release view v1.0.0",
         "gh release download v1.0.0",
+    ],
+    not_match = [
+        "gh release create v1.0.0",
+        "gh release edit v1.0.0",
+        "gh release delete v1.0.0",
+        "gh release upload v1.0.0 ./dist/app.zip",
+    ]
+)
+
+prefix_rule(
+    pattern = ["gh", "release", ["create", "edit", "delete", "upload"]],
+    decision = "prompt",
+    justification = "Confirm release commands that publish, modify, or delete published artifacts.",
+    match = [
         "gh release create v1.0.0",
         "gh release edit v1.0.0",
         "gh release delete v1.0.0",
         "gh release upload v1.0.0 ./dist/app.zip",
     ],
-    not_match = []
+    not_match = [
+        "gh release list",
+        "gh release view v1.0.0",
+        "gh release download v1.0.0",
+    ]
 )
 
 prefix_rule(
@@ -277,15 +295,53 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["coderabbit"],
+    pattern = ["coderabbit", ["review", "pullrequest", "stats", "usage", "doctor", "completion"]],
     decision = "allow",
-    justification = "Always allow coderabbit cli.",
+    justification = "Allow CodeRabbit CLI commands that only review local changes or inspect local state.",
     match = [
-        "coderabbit list",
-        "coderabbit create",
-        "coderabbit delete",
+        "coderabbit review --agent",
+        "coderabbit review --uncommitted --include-untracked",
+        "coderabbit pullrequest 123 --show-threads",
+        "coderabbit stats",
+        "coderabbit usage",
+        "coderabbit doctor",
+        "coderabbit completion bash",
     ],
     not_match = [
-        "code rabbit",
+        "coderabbit verify",
+        "coderabbit update",
+        "coderabbit config",
+        "coderabbit skills",
+        "coderabbit api",
+        "coderabbit code list",
+    ]
+)
+
+prefix_rule(
+    pattern = ["coderabbit", "auth", "status"],
+    decision = "allow",
+    justification = "Allow the read-only CodeRabbit authentication status check.",
+    match = [
+        "coderabbit auth status",
+        "coderabbit auth status --agent",
+    ],
+    not_match = [
+        "coderabbit auth login",
+        "coderabbit auth logout",
+        "coderabbit auth org",
+    ]
+)
+
+prefix_rule(
+    pattern = ["coderabbit", "review", "findings", "--clear"],
+    decision = "prompt",
+    justification = "Confirm dismissing the stored CodeRabbit findings for a scope.",
+    match = [
+        "coderabbit review findings --clear",
+        "coderabbit review findings --clear --dir src",
+    ],
+    not_match = [
+        "coderabbit review findings",
+        "coderabbit review findings --dir src",
     ]
 )
