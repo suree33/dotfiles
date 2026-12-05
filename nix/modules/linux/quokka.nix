@@ -46,13 +46,6 @@ in
     ];
   };
 
-  programs._1password-shell-plugins = {
-    enable = true;
-    plugins = with pkgs; [
-      gh
-    ];
-  };
-
   systemd.user.services = {
     firecrawl-local = {
       Unit = {
@@ -118,6 +111,5 @@ in
 
   imports = [
     ../home
-    inputs."op-shell-plugins".hmModules.default
   ];
 }

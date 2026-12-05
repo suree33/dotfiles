@@ -34,15 +34,7 @@ in
     ];
   };
 
-  programs = {
-    _1password-shell-plugins = {
-      enable = true;
-      plugins = with pkgs; [ gh ];
-    };
-  };
-
   imports = [
-    inputs.op-shell-plugins.hmModules.default
     ../home
     ../home/programs/claude-code
   ];

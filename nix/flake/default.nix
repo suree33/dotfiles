@@ -28,11 +28,13 @@
 
       packages = localPackages;
 
+      formatter = pkgs.nixfmt-tree;
+
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           just
           nushell
-          nixfmt-rfc-style
+          nixfmt
           statix
           deadnix
           actionlint
