@@ -29,7 +29,6 @@
     };
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     op-shell-plugins = {
       url = "github:1Password/shell-plugins";
