@@ -1,8 +1,3 @@
-# Apple container の `container compose` プラグイン（Orchard の Compose タブと同じ planner）。
-# GitHub Releases のビルド済み tarball をそのまま使う。プラグインのディレクトリは
-# libexec/container-plugins/compose に置くので、CONTAINER_INSTALL_ROOT をこのパッケージを含む
-# prefix に向けた container から見える（mac プロファイルの home.nix で container と合成している）。
-# 更新は `just update-packages`（`just up` からも呼ばれる）。手で書き換えない。
 {
   lib,
   stdenvNoCC,

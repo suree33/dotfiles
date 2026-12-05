@@ -36,7 +36,6 @@ refresh_completion() {
   echo "Updated ${completion_file}"
 }
 
-# himalaya completion は標準出力に出さずファイルに書き込むので、それを標準出力に出させる
 generate_himalaya_completion() (
   local tmp_dir
   tmp_dir="$(mktemp -d)"

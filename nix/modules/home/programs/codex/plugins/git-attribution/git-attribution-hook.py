@@ -50,8 +50,6 @@ def thread_settings(payload_session_id: object = None) -> Tuple[Optional[str], O
         return None, None
 
     try:
-        # ponytail: state_5.sqlite is an internal Codex interface; fall back to
-        # generic attribution if its name or schema changes.
         connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True, timeout=1)
         try:
             row = connection.execute(
@@ -91,9 +89,6 @@ def coauthor(payload_model: object = None, payload_session_id: object = None) ->
 
 
 def rewrite_commit(command: str, trailer: str) -> Optional[str]:
-    # ponytail: only direct, standalone `git commit` commands are rewritten;
-    # shell expansion, pipelines, aliases, and interactive editors keep their
-    # original behavior.
     if "\n" in command or "$" in command or "`" in command:
         return None
     try:
@@ -233,12 +228,12 @@ def run_hook(payload: dict[str, object], environment: dict[str, str]) -> str:
     try:
         os.environ.clear()
         os.environ.update(environment)
-        command = payload["tool_input"]["command"]  # type: ignore[index]
+        command = payload["tool_input"]["command"]
         trailer = (
             f"Co-authored-by: {coauthor(payload.get('model'), payload.get('session_id'))} "
             "<noreply@openai.com>"
         )
-        rewritten = rewrite_commit(command, trailer)  # type: ignore[arg-type]
+        rewritten = rewrite_commit(command, trailer)
         if rewritten is None:
             raise AssertionError("self-test command was not rewritten")
         return rewritten

@@ -70,14 +70,12 @@ _:
       };
 
       enabledPlugins = {
-        # LSP
         "gopls-lsp@claude-plugins-official" = true;
         "lua-lsp@claude-plugins-official" = true;
         "pyright-lsp@claude-plugins-official" = true;
         "rust-analyzer-lsp@claude-plugins-official" = true;
         "typescript-lsp@claude-plugins-official" = true;
 
-        # 開発ワークフロー
         "chrome-devtools-mcp@chrome-devtools-plugins" = true;
         "claude-security@claude-plugins-official" = true;
         "crit@crit" = true;
@@ -85,7 +83,6 @@ _:
         "pstack@cursor-plugins" = true;
         "skill-creator@claude-plugins-official" = true;
 
-        # その他
         "eli5@claude-community" = true;
         "i-have-adhd@i-have-adhd" = true;
         "yomiyasu@yomiyasu" = true;

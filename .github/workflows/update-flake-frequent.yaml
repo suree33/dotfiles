@@ -5,7 +5,6 @@ on:
     - cron: "17 */3 * * *"
       timezone: "Asia/Tokyo"
   workflow_dispatch:
-  # 更新の仕組みを変える PR では、PR を出さずに通しで試す（publish は main でしか動かない）
   pull_request:
     paths:
       - .github/workflows/update-flake-frequent.yaml

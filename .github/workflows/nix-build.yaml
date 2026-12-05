@@ -1,6 +1,5 @@
 name: 'CI: Nix build'
 
-# ryoppippi/dotfiles の nix-build.yaml に合わせている。
 # ランナーは ubuntu-26.04-arm を ubuntu-24.04-arm にしている（このリポジトリの actionlint がまだ 26.04 を知らないため）。
 # ジョブの name（Build / Tirith）は main の ruleset の required checks と一致させている。
 # Nix に触れない PR でも build-ubuntu は走らせ、ステップだけ飛ばして check を返す
@@ -44,9 +43,6 @@ jobs:
               - '.github/workflows/nix-build.yaml'
               - '.github/actions/setup-nix/**'
 
-  # 隠し文字（bidi 制御、Unicode tags、ゼロ幅文字）や AI 向け設定ファイルへの仕込みを、ビルドの前に探す。
-  # high では日本語の「。」が confusable と判定されるので、critical で落とす。
-  # tirith の終了コード: 0 = 検出なし、1 = 閾値以上を検出、2 = 閾値未満だけ検出（通す）
   security:
     name: Tirith
     runs-on: ubuntu-24.04-arm

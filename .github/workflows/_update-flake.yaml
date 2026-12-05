@@ -1,7 +1,5 @@
 name: Update flake inputs
 
-# flake input ごとに更新し、input ごとの PR を出す。1 つが失敗しても残りは PR になる。
-# update ジョブは上流のコードを評価するので App のトークンを持たせず、更新案を artifact で publish ジョブに渡す
 on:
   workflow_call:
     inputs:
@@ -85,7 +83,6 @@ jobs:
   publish:
     name: Publish
     needs: update
-    # 失敗した input があっても、更新できた分は PR にする。PR を出すのは main で動いたときだけ
     if: ${{ !cancelled() && needs.update.result != 'skipped' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read

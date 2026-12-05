@@ -1,12 +1,3 @@
-# Agent Skills を ~/.agents/skills と Claude Code のスキルディレクトリに配置する。
-# ~/.agents/skills は Codex・Gemini CLI・OpenCode・Cursor・Copilot・Hermes が読む共通の置き場。
-# Claude Code はそこを読まない（2026-11 時点）ため、Claude Code 側にも同じスキルを置く。
-# ソースのバージョンは flake.lock で固定し、`just update <input>` で更新する。
-#
-# npx skills からの移行時は、switch の前に既存の ~/.agents/skills/<name>、
-# ~/.claude/skills/<name>（相対 symlink を含む）、~/.agents/.skill-lock.json を退避・削除する。
-# 管理外の symlink は `-b hm-backup` でも退避されず switch が止まり、
-# 実体ディレクトリは <name>.hm-backup として残って重複スキルとして読まれるため。
 {
   config,
   lib,
@@ -16,7 +7,6 @@
 let
   cfg = lib.filterAttrs (_: skill: skill.enable) config.my.agentSkills;
 
-  # programs.claude-code が有効なら CLAUDE_CONFIG_DIR と同じ場所、無効なら Claude Code の既定の場所
   claudeDir =
     if config.programs.claude-code.enable then
       lib.removePrefix "${config.home.homeDirectory}/" config.programs.claude-code.configDir
@@ -46,7 +36,6 @@ let
     dir: skills:
     lib.mapAttrs' (name: skill: lib.nameValuePair "${dir}/${name}" { inherit (skill) source; }) skills;
 
-  # SKILL.md のフロントマターから name を取り出す（クォートは外す）
   skillName =
     skill:
     let
@@ -68,7 +57,6 @@ in
   };
 
   config = {
-    # 共通スキルは値ごとに mkDefault にして、ホストで source の上書きや enable = false ができるようにする
     my.agentSkills = lib.mapAttrs (_: lib.mapAttrs (_: lib.mkDefault)) (
       import ./skills.nix { inherit inputs; }
     );

@@ -17,7 +17,6 @@
   };
 
   inputs = {
-    # Specify the source of Home Manager and Nixpkgs.
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     home-manager = {
@@ -36,7 +35,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Agent Skills のソース（一覧は nix/modules/home/programs/agent-skills/skills.nix）
     agent-skills = {
       url = "github:Suree33/agent-skills";
       flake = false;
@@ -67,6 +65,5 @@
     };
   };
 
-  # outputs は nix/flake/ の flake-parts モジュールに置く
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } { imports = [ ./nix/flake ]; };
 }

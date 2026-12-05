@@ -2,7 +2,6 @@
 
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  # 自作パッケージ（nix/packages、flake.nix の perSystem で公開）
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   rcloneDropboxPrepare = pkgs.writeShellScript "rclone-dropbox-prepare" ''
     set -eu
@@ -40,10 +39,9 @@ in
       gws
       rclone
       cloudflared
-      cf # Cloudflare公式CLI
+      cf
       localPkgs.firecrawl-local
 
-      # AI
       llmAgents.dsh
     ];
   };
@@ -56,11 +54,6 @@ in
   };
 
   systemd.user.services = {
-    # Hermes の web_extract 用。全プロファイルが FIRECRAWL_API_URL=http://localhost:3002 を使う。
-    # 認証なしの API なので loopback のみで待ち受ける。
-    # FIRECRAWL_CLOUD=auto（2026-11-17 に決定）: 手元で取れなかったページだけ Firecrawl cloud で取り直す。
-    # API キー（2026-11-22 に追加）は Nix store や git に入れないよう、手元の EnvironmentFile から読む。
-    # ~/.hermes/.env には入れない。ファイルが無いホストではキーなし枠で動く（先頭の "-"）。
     firecrawl-local = {
       Unit = {
         Description = "Firecrawl Local API for Hermes web_extract";
@@ -83,10 +76,6 @@ in
       Install.WantedBy = [ "default.target" ];
     };
 
-    # den: quokka-services の den/（自作ページと、操作の中継サーバー）。
-    # loopback のみで待ち受け、tailnet へは `tailscale serve --https=9140`、外へは
-    # Cloudflare Tunnel quokka-hermes + Access で den.sur33.com として出す。
-    # 署名鍵などの秘密は git に入れず、手元の EnvironmentFile から読む。
     den = {
       Unit = {
         Description = "den: personal pages and action relay (tailnet + den.sur33.com)";
@@ -99,7 +88,6 @@ in
         ExecStart = "${pkgs.bun}/bin/bun server.ts";
         EnvironmentFile = "%h/.config/den/env";
         Environment = [ "PORT=3140" ];
-        # 巻き添えの pkill が飛ばした SIGTERM で止まったままになったので、正常終了でも必ず起こす。
         Restart = "always";
         RestartSec = "5s";
       };

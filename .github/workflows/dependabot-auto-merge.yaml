@@ -1,6 +1,5 @@
 name: Dependabot auto-merge
 
-# Dependabot の PR に auto-merge を設定する。マージは required checks が通ってから行われる
 on: pull_request
 
 permissions: {}

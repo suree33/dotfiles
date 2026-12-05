@@ -4,7 +4,6 @@ let
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   # container はプラグインを CONTAINER_INSTALL_ROOT（既定は自分の store path）の libexec からしか探さない。
   # store は書き換えられないので、compose プラグインと合成した prefix を作り、install root をそこへ向ける。
-  # Orchard の Compose タブの Install / Update はこの prefix（store）へ書こうとするので使わない。
   containerWithCompose = pkgs.symlinkJoin {
     name = "container-with-compose-${pkgs.container.version}";
     paths = [
@@ -25,14 +24,13 @@ let
   };
 in
 {
-  # Claude Code にはプラグイン経由で入るため、他のエージェント向けにだけ置く
   my.agentSkills.yomiyasu.claude = false;
 
   home = {
     packages = with pkgs; [
       appcleaner
       mas
-      containerWithCompose # Apple Container（docker の代替）+ container compose
+      containerWithCompose
     ];
   };
 

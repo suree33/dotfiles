@@ -10,8 +10,6 @@
   perSystem =
     { pkgs, system, ... }:
     let
-      # 自作パッケージ: nix/packages/<name>/default.nix を自動で読み込む。
-      # meta.platforms に合わないものはそのシステムでは公開しない（just update-packages の対象からも外れる）。
       packageDir = ../packages;
       packageNames = builtins.attrNames (
         lib.filterAttrs (
@@ -23,7 +21,6 @@
       );
     in
     {
-      # ホストの home-manager と同じ nixpkgs 設定にそろえる
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
