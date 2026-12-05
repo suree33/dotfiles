@@ -1,6 +1,12 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
+  homeDir = config.home.homeDirectory;
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   rcloneDropboxPrepare = pkgs.writeShellScript "rclone-dropbox-prepare" ''
@@ -13,22 +19,26 @@ let
     for f in /usr/bin/fusermount3 /usr/bin/fusermount /run/wrappers/bin/fusermount3 \
       ${pkgs.fuse3}/bin/fusermount3; do
       [ -x "$f" ] || continue
-      if "$f" -uz /home/suree/mnt/dropbox 2>/dev/null; then
+      if "$f" -uz ${homeDir}/mnt/dropbox 2>/dev/null; then
         break
       fi
     done
 
     ${pkgs.coreutils}/bin/install -d -m 0700 \
-      /home/suree/mnt/dropbox \
-      /home/suree/.cache/rclone/dropbox-vfs
+      ${homeDir}/mnt/dropbox \
+      ${homeDir}/.cache/rclone/dropbox-vfs
 
-    if [ -n "$(${pkgs.findutils}/bin/find /home/suree/mnt/dropbox -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+    if [ -n "$(${pkgs.findutils}/bin/find ${homeDir}/mnt/dropbox -mindepth 1 -maxdepth 1 -print -quit)" ]; then
       echo "Refusing to mount Dropbox over a non-empty directory" >&2
       exit 1
     fi
   '';
 in
 {
+  imports = [
+    ../home
+  ];
+
   home = {
     username = "suree";
     homeDirectory = "/home/suree";
@@ -98,7 +108,7 @@ in
       Service = {
         Type = "simple";
         ExecStartPre = rcloneDropboxPrepare;
-        ExecStart = "${pkgs.rclone}/bin/rclone mount dropbox: /home/suree/mnt/dropbox --config /home/suree/.config/rclone/rclone.conf --vfs-cache-mode writes --cache-dir /home/suree/.cache/rclone/dropbox-vfs --vfs-cache-max-size 10Gi --vfs-cache-max-age 12h --vfs-cache-min-free-space 50Gi --vfs-cache-poll-interval 1m --vfs-write-back 5s --dir-cache-time 5m --poll-interval 1m --buffer-size 8Mi --umask 077";
+        ExecStart = "${pkgs.rclone}/bin/rclone mount dropbox: %h/mnt/dropbox --config %h/.config/rclone/rclone.conf --vfs-cache-mode writes --cache-dir %h/.cache/rclone/dropbox-vfs --vfs-cache-max-size 10Gi --vfs-cache-max-age 12h --vfs-cache-min-free-space 50Gi --vfs-cache-poll-interval 1m --vfs-write-back 5s --dir-cache-time 5m --poll-interval 1m --buffer-size 8Mi --umask 077";
         Restart = "on-failure";
         RestartSec = "30s";
         SuccessExitStatus = 143;
@@ -108,8 +118,4 @@ in
       Install.WantedBy = [ "default.target" ];
     };
   };
-
-  imports = [
-    ../home
-  ];
 }

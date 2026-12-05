@@ -1,6 +1,5 @@
 {
   pkgs,
-  lib,
   inputs,
   ...
 }:
@@ -12,6 +11,7 @@ in
     ./programs/agent-skills
     ./programs/codex
     ./programs/cspell
+    ./programs/git
     ./programs/threadbear-spotify
     inputs.op-shell-plugins.hmModules.default
   ];
@@ -97,89 +97,12 @@ in
     };
   };
 
-  launchd.agents.opencode-service = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "${llmAgents.opencode2}/bin/opencode2"
-        "service"
-        "start"
-      ];
-      RunAtLoad = true;
-      StartInterval = 600;
-    };
-  };
-
   programs = {
     home-manager.enable = true;
 
     _1password-shell-plugins = {
       enable = true;
       plugins = with pkgs; [ gh ];
-    };
-
-    git = {
-      enable = true;
-      settings = {
-        user.name = lib.mkDefault "suree33";
-        user.email = lib.mkDefault "d@sur33.com";
-        credential = {
-          "https://github.com".helper = [
-            ""
-            "!${pkgs.gh}/bin/gh auth git-credential"
-          ];
-          "https://gist.github.com".helper = [
-            ""
-            "!${pkgs.gh}/bin/gh auth git-credential"
-          ];
-        };
-
-        core.pager = "hunk pager";
-
-        init.defaultBranch = "main";
-
-        merge.conflictStyle = "zdiff3";
-
-        pull.rebase = true;
-        push = {
-          default = "current";
-          autoSetupRemote = true;
-        };
-
-        alias = {
-          sync = "!git pull && git push";
-          co = "checkout";
-          b = "branch";
-          a = "add";
-          cm = "commit -m";
-          st = "status -s";
-          lg = "log --oneline --decorate --all";
-          unstage = "reset HEAD --";
-          last = "log -1 HEAD";
-          type = "cat-file -t";
-          dump = "cat-file -p";
-        };
-
-        ghq.root = "~/Documents";
-      };
-    };
-  };
-
-  services.colima = {
-    enable = pkgs.stdenv.hostPlatform.isDarwin;
-    # profiles を定義するとモジュール既定の default プロファイルが丸ごと置き換わるため、既定値も再指定する
-    profiles.default = {
-      isActive = true;
-      isService = true;
-      setDockerHost = true;
-      mutableSettings = true;
-      settings = {
-        cpu = 4;
-        memory = 8;
-        # rosetta は vmType = "vz" が必須
-        vmType = "vz";
-        rosetta = true;
-      };
     };
   };
 }

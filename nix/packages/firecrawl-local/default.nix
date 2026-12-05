@@ -6,12 +6,12 @@
   aws-lc,
   zstd,
 }:
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "firecrawl-local";
   version = "0.1.1";
 
   src = fetchCrate {
-    inherit pname version;
+    inherit (finalAttrs) pname version;
     hash = "sha256-XJFUTjVZjZ0FT3YD9ZZNtTqkLLlFwB3+H4ANkHZxVXQ=";
   };
 
@@ -33,4 +33,4 @@ rustPlatform.buildRustPackage rec {
     mainProgram = "firecrawl-local";
     platforms = lib.platforms.linux;
   };
-}
+})
