@@ -1,24 +1,31 @@
 set shell := ["bash", "-cu"]
 
+# レシピ一覧を表示する
 default:
   @just --list
 
+# Home Manager 設定を適用する。引数は home-manager に渡す
 switch *args:
   home-manager switch --flake . -b hm-backup {{args}}
   just refresh-fish-completions
 
+# 適用内容を確認する（dry-run）
 dry-run *args:
   home-manager switch --flake . --dry-run {{args}}
 
+# 管理している fish 補完を再生成する
 refresh-fish-completions:
   ./scripts/refresh-fish-completions.sh
 
+# Home Manager の更新情報を確認する
 news *args:
   home-manager news --flake . {{args}}
 
+# 7 日より古い Nix の世代を削除する
 clean:
   nix-collect-garbage --delete-older-than 7d
 
+# flake input を更新する。引数は nix flake update に渡す
 update *args:
   nix flake update {{args}}
 
@@ -45,19 +52,26 @@ upgrade:
 
 alias up := upgrade
 
+# Nix の書式を整える。引数がなければ全 .nix ファイル
 fmt *args:
   nixfmt {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
 
+# Nix の書式を検査する。引数がなければ全 .nix ファイル
 fmt-check *args:
   nixfmt --check {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
 
+# statix と deadnix で lint する。引数で対象を絞れる
 lint *args:
   statix check {{ if args == "" { "" } else { "-- " + args } }}
   deadnix {{ if args == "" { "." } else { args } }}
 
+# 設定とスクリプトの回帰チェックを実行する
 test:
   nu scripts/ci/flake-inputs.test.nu
+  nu scripts/ci/agent-rules.nu
+  nu scripts/ci/agent-rules.test.nu
 
+# fmt と lint をまとめて実行する
 ci *args:
   just fmt {{args}}
   just lint {{args}}

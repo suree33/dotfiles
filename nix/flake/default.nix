@@ -34,6 +34,8 @@
         packages = with pkgs; [
           just
           nushell
+          fish
+          coreutils
           nixfmt
           statix
           deadnix
