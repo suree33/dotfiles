@@ -67,9 +67,9 @@ lint *args:
 
 # 設定とスクリプトの回帰チェックを実行する
 test:
-  nu scripts/ci/flake-inputs.test.nu
-  nu scripts/ci/agent-rules.nu
-  nu scripts/ci/agent-rules.test.nu
+  nu --no-config-file scripts/ci/flake-inputs.test.nu
+  nu --no-config-file scripts/ci/agent-rules.nu
+  nu --no-config-file scripts/ci/agent-rules.test.nu
 
 # fmt と lint をまとめて実行する
 ci *args:
