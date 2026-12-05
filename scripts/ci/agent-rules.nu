@@ -221,10 +221,28 @@ export def check-darwin [root: path]: nothing -> list<string> {
     $violations
 }
 
+const PUBLIC_EMAIL_DOMAINS = ['sur33.com' 'users.noreply.github.com' 'openai.com' 'example.com' 'example.invalid']
+
+export def check-emails [root: path, files: list<string>]: nothing -> list<string> {
+    mut violations = []
+    for file in $files {
+        let full = ($root | path join $file)
+        if (($full | path type) != 'file') { continue }
+        for row in (open --raw $full | decode utf-8 | lines | enumerate) {
+            for found in ($row.item | parse --regex '(?<address>[A-Za-z0-9._%+-]+@(?<domain>[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}))') {
+                if ($found.domain | str lowercase) not-in $PUBLIC_EMAIL_DOMAINS {
+                    $violations = ($violations | append $"($file):($row.index + 1): ($found.address) is not a public address of this repo; keep work or private identities in an untracked local file \(git includeIf path\) or in the flake that imports darwinModules.mac")
+                }
+            }
+        }
+    }
+    $violations
+}
+
 def main [] {
     let root = ($env.FILE_PWD | path dirname | path dirname)
     let violations = (
-        (check-docs $root (git -C $root ls-files '*.md' | lines | where {|line| $line != '' })) ++ (check-fish ($root | path join chezmoi/dot_config/private_fish)) ++ (check-justfile ($root | path join justfile)) ++ (check-darwin ($root | path join nix/modules/darwin))
+        (check-docs $root (git -C $root ls-files '*.md' | lines | where {|line| $line != '' })) ++ (check-fish ($root | path join chezmoi/dot_config/private_fish)) ++ (check-justfile ($root | path join justfile)) ++ (check-darwin ($root | path join nix/modules/darwin)) ++ (check-emails $root (git -C $root ls-files | lines | where {|line| $line != '' and $line != 'flake.lock' }))
     )
     fail-message $violations
     print 'Agent rule checks passed'

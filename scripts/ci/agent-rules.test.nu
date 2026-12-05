@@ -1,6 +1,7 @@
 use std/assert
 use agent-rules.nu [
     check-darwin
+    check-emails
     check-docs
     check-fish
     check-fish-bashisms
@@ -123,10 +124,22 @@ def test-darwin [] {
     }
 }
 
+def test-emails [] {
+    with-fixture {|root|
+        write ($root | path join home.nix) "user.email = \"d@sur33.com\";\n"
+        expect-clean (check-emails $root ['home.nix'])
+
+        let work = (['someone' 'corp.co.jp'] | str join '@')
+        write ($root | path join work.nix) $"contents.user.email = \"($work)\";\n"
+        expect-fail (check-emails $root ['work.nix']) $"($work) is not a public address"
+    }
+}
+
 def main [] {
     test-fish
     test-docs
     test-justfile
     test-darwin
+    test-emails
     print 'Agent rule regression checks passed'
 }
