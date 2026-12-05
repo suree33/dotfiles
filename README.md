@@ -25,12 +25,15 @@ sourceDir = "~/dotfiles/chezmoi"
 ```
 
 設定後は `--source` を付けずに `chezmoi/` 配下の内容をローカル環境へ反映できる。
+なお、`chezmoi/.chezmoi.toml.tmpl` を変えたら、`chezmoi init` で手元の `~/.config/chezmoi/chezmoi.toml` を作り直す。
 
 ```sh
 chezmoi diff         # 反映差分を確認
 chezmoi apply        # ローカルに反映
 chezmoi add ~/.zshrc # 既存ファイルを管理対象に追加
 ```
+
+`chezmoi add` や `chezmoi re-add` で取り込んだ変更は、`git add` してから `git diff --cached` で確認し（新しく追加したファイルは `git diff` に出ない）、仕事の情報や秘密が入っていないことを確かめてから作業ブランチで PR にする。`main` へは直接 commit・push しない。
 
 ## コマンド
 

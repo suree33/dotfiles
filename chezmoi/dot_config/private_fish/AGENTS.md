@@ -42,7 +42,7 @@ shell 設定を変更したら確認すること:
 
 このfish設定はchezmoiで管理されている。chezmoiの使い方は `chezmoi -h` を確認すること。
 
-chezmoi の `add` / `re-add` などを実行すると、`main` に自動でコミット・push される。
+chezmoi の `add` / `re-add` などは source state を更新するだけで、コミットも push もしない。取り込んだら dotfiles リポジトリで `git add` し、`git diff --cached` で仕事の情報や秘密が入っていないことを確かめ（新しく追加したファイルは `git diff` に出ない）、作業ブランチでコミットして PR を出す。
 
 ```shell
 # 既存のファイルを変更したら実行する
