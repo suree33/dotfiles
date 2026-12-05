@@ -2,16 +2,23 @@
 
 set -uo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
 pkg_root="nix/packages"
 system="$(nix eval --raw --impure --expr builtins.currentSystem)"
 nix_update=(nix run --inputs-from . nixpkgs#nix-update --)
 
+names=()
 if [ "$#" -gt 0 ]; then
   names=("$@")
 else
-  mapfile -t names < <(nix eval --json ".#packages.${system}" --apply builtins.attrNames | jq -r '.[]')
+  package_names="$(nix eval --json ".#packages.${system}" --apply builtins.attrNames | jq -r '.[]')" || {
+    echo "update-packages: パッケージ一覧の取得に失敗しました" >&2
+    exit 1
+  }
+  if [ -n "${package_names}" ]; then
+    mapfile -t names <<<"${package_names}"
+  fi
 fi
 
 if [ "${#names[@]}" -eq 0 ]; then
