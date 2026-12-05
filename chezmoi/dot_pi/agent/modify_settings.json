@@ -1,0 +1,8 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $base := include "dot_pi/agent/settings.base.json" | fromJson -}}
+{{- with .chezmoi.stdin -}}
+{{-   with get (fromJson .) "lastChangelogVersion" -}}
+{{-     $_ := set $base "lastChangelogVersion" . -}}
+{{-   end -}}
+{{- end -}}
+{{ toPrettyJson $base -}}

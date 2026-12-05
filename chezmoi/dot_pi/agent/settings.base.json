@@ -1,5 +1,4 @@
 {
-  "lastChangelogVersion": "1.1.0",
   "defaultProvider": "opencode-go",
   "defaultModel": "glm-5.3-flash",
   "enabledModels": [
