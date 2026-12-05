@@ -13,6 +13,7 @@ in
     ./programs/codex
     ./programs/cspell
     ./programs/threadbear-spotify
+    inputs.op-shell-plugins.hmModules.default
   ];
 
   home = {
@@ -94,9 +95,6 @@ in
         extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw= nix-darwin.cachix.org-1:LxMyKzQk7Uqkc1Pfq5uhm9GSn07xkERpy+7cpwc006A=
       '';
     };
-
-    sessionVariables = {
-    };
   };
 
   launchd.agents.opencode-service = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
@@ -114,6 +112,11 @@ in
 
   programs = {
     home-manager.enable = true;
+
+    _1password-shell-plugins = {
+      enable = true;
+      plugins = with pkgs; [ gh ];
+    };
 
     git = {
       enable = true;

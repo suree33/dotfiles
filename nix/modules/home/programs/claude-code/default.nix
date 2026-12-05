@@ -65,8 +65,6 @@ _:
             ];
           }
         ];
-        SessionStart = [
-        ];
       };
 
       enabledPlugins = {
