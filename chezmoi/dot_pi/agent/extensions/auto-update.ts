@@ -3,6 +3,8 @@ import { closeSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+
 const STATE_DIR = join(homedir(), ".pi", "agent", ".cache");
 const STATE_FILE = join(STATE_DIR, "auto-update-state.json");
 const LOCK_FILE = STATE_FILE + ".lock";
@@ -34,7 +36,26 @@ function isAlive(pid: number): boolean {
   }
 }
 
-function acquireLock(): boolean {
+function resolvePiExecutable(): string | null {
+  const executable = process.argv[0];
+  if (!executable || executable.endsWith("node")) {
+    return null;
+  }
+  return executable;
+}
+
+function reclaimLockIfOwnerDead(): boolean {
+  try {
+    const pid = Number.parseInt(readFileSync(LOCK_FILE, "utf8"), 10);
+    if (Number.isInteger(pid) && pid !== process.pid && !isAlive(pid)) {
+      rmSync(LOCK_FILE, { force: true });
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+function acquirePidLock(): boolean {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fd = openSync(LOCK_FILE, "wx");
@@ -42,14 +63,9 @@ function acquireLock(): boolean {
       closeSync(fd);
       return true;
     } catch {
-      try {
-        const pid = Number.parseInt(readFileSync(LOCK_FILE, "utf8"), 10);
-        if (Number.isInteger(pid) && pid !== process.pid && !isAlive(pid)) {
-          rmSync(LOCK_FILE, { force: true });
-          continue;
-        }
-      } catch {}
-      return false;
+      if (!reclaimLockIfOwnerDead()) {
+        return false;
+      }
     }
   }
   return false;
@@ -64,22 +80,21 @@ async function lastRunDay(): Promise<string | null> {
   }
 }
 
-async function runPiUpdate(pi, ctx): Promise<void> {
+async function runPiUpdate(pi: ExtensionAPI, ctx: ExtensionContext): Promise<void> {
   try {
     await mkdir(STATE_DIR, { recursive: true });
   } catch {}
-  if (!acquireLock()) {
+  if (!acquirePidLock()) {
     return;
   }
   try {
     const options = { timeout: UPDATE_TIMEOUT_MS };
     let result = await pi.exec("pi", ["update", "--extensions"], options);
-    if (
-      result.code !== 0 &&
-      process.argv[0] &&
-      !process.argv[0].endsWith("node")
-    ) {
-      result = await pi.exec(process.argv[0], ["update", "--extensions"], options);
+    if (result.code !== 0) {
+      const fallbackExecutable = resolvePiExecutable();
+      if (fallbackExecutable) {
+        result = await pi.exec(fallbackExecutable, ["update", "--extensions"], options);
+      }
     }
     const failed = result.code !== 0 || result.killed;
     await writeFile(
@@ -100,7 +115,8 @@ async function runPiUpdate(pi, ctx): Promise<void> {
   } catch (err) {
     try {
       if (ctx?.hasUI) {
-        ctx.ui.notify(`Extension auto-update failed: ${err?.message ?? err}`, "error");
+        const message = err instanceof Error ? err.message : String(err);
+        ctx.ui.notify(`Extension auto-update failed: ${message}`, "error");
       }
     } catch {}
   } finally {
@@ -112,7 +128,7 @@ async function runPiUpdate(pi, ctx): Promise<void> {
   }
 }
 
-export default function (pi): void {
+export default function (pi: ExtensionAPI): void {
   pi.on("session_start", async (event, ctx) => {
     if (event?.reason !== "startup") {
       return;
