@@ -2,6 +2,7 @@
 
 let
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   # container はプラグインを CONTAINER_INSTALL_ROOT（既定は自分の store path）の libexec からしか探さない。
   # store は書き換えられないので、compose プラグインと合成した prefix を作り、install root をそこへ向ける。
   containerWithCompose = pkgs.symlinkJoin {
@@ -24,6 +25,11 @@ let
   };
 in
 {
+  imports = [
+    ../home
+    ../home/programs/claude-code
+  ];
+
   my.agentSkills.yomiyasu.claude = false;
 
   home = {
@@ -34,8 +40,34 @@ in
     ];
   };
 
-  imports = [
-    ../home
-    ../home/programs/claude-code
-  ];
+  launchd.agents.opencode-service = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${llmAgents.opencode2}/bin/opencode2"
+        "service"
+        "start"
+      ];
+      RunAtLoad = true;
+      StartInterval = 600;
+    };
+  };
+
+  services.colima = {
+    enable = true;
+    # profiles を定義するとモジュール既定の default プロファイルが丸ごと置き換わるため、既定値も再指定する
+    profiles.default = {
+      isActive = true;
+      isService = true;
+      setDockerHost = true;
+      mutableSettings = true;
+      settings = {
+        cpu = 4;
+        memory = 8;
+        # rosetta は vmType = "vz" が必須
+        vmType = "vz";
+        rosetta = true;
+      };
+    };
+  };
 }
