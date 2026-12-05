@@ -9,6 +9,7 @@ on:
     paths:
       - .github/workflows/update-packages.yaml
       - .github/workflows/_publish-updates.yaml
+      - .github/actions/setup-nix/**
       - scripts/ci/**
       - scripts/update-packages.sh
 
