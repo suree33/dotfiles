@@ -1,5 +1,5 @@
 {
-  description = "Home Manager configuration of suree";
+  description = "suree's dotfiles: Nix + Home Manager + nix-darwin + chezmoi";
 
   nixConfig = {
     extra-substituters = [

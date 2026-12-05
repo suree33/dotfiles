@@ -1,75 +1,96 @@
 # dotfiles
 
-[![CI Status](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml)
+[![CI](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/ci.yaml)
+[![CI: Nix build](https://github.com/suree33/dotfiles/actions/workflows/nix-build.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/nix-build.yaml)
+[![Gitleaks](https://github.com/suree33/dotfiles/actions/workflows/gitleaks.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/gitleaks.yaml)
 
-[Nix](https://nixos.org/) + [Home Manager](https://github.com/nix-community/home-manager) + [chezmoi](https://www.chezmoi.io/) を使った dotfiles リポジトリ。
+[Nix](https://nixos.org/) + [Home Manager](https://github.com/nix-community/home-manager) + [chezmoi](https://www.chezmoi.io/) で管理する個人用 dotfiles。
+Linux（x86_64）と macOS（aarch64）を対象にする。
 
-Home Manager ではパッケージや Nix 関連の設定を管理し、各種設定ファイルは `chezmoi/` 配下で管理する。
+Home Manager はパッケージ、CLI の設定、Linux では systemd のユーザーサービスも Nix で宣言する。
+chezmoi は fish、zsh、zed など、Home Manager で表現しづらい設定ファイルを `chezmoi/` に置いて管理する。
+
+## 前提
+
+- Nix（flakes を有効にする）を導入しておく。導入手順は [Nix の配布ページ](https://nixos.org/download/) を見る。
+- このリポジトリを `~/dotfiles` に clone する。`chezmoi/.chezmoi.toml.tmpl` が `~/dotfiles/chezmoi` を前提にしている。
+- このリポジトリは作者個人の設定である。そのままでは動かない。`nix/flake/hosts.nix` の `homeConfigurations."suree"` と、
+  `nix/modules/linux/quokka.nix` の `username`、`homeDirectory` を自分の値に変える。
+
+```sh
+git clone https://github.com/suree33/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+nix develop
+```
+
+devShell には `home-manager`、`nixfmt`、`nushell` などが入っている。`just` も devShell で使える。
+以下のコマンドは devShell の中で実行する。
 
 ## セットアップ
 
+Linux では、Home Manager の設定を適用してから、chezmoi を初期化して反映する。macOS の適用方法は「macOS」を見る。
+
 ```sh
 just switch
+chezmoi init --source ~/dotfiles/chezmoi
+chezmoi apply
 ```
 
-`just switch` で Home Manager 側の設定を適用し、`chezmoi` コマンドもインストールする。
-あわせて管理している fish 補完を `~/.config/fish/completions/` に再生成する。
+- `just switch` は Home Manager の設定を適用し、管理している fish 補完を
+  `$XDG_CONFIG_HOME/fish/completions/`（未設定なら `~/.config/fish/completions/`）に再生成する。
+- `chezmoi init` は `chezmoi/.chezmoi.toml.tmpl` から `~/.config/chezmoi/chezmoi.toml` を作る。
+  `sourceDir` は `~/dotfiles/chezmoi` になる。
+- `chezmoi apply` が `chezmoi/` 配下の設定ファイルをホームディレクトリへ反映する。
 
-macOS では Home Manager を [nix-darwin](https://github.com/nix-darwin/nix-darwin) に組み込んである。`darwinModules.mac` を読み込む flake を別に用意し、その flake のディレクトリで `sudo darwin-rebuild switch --flake .` を実行して適用する。`darwin-rebuild switch` は fish 補完を再生成しないので、適用後にこの repo で `just refresh-fish-completions` を実行する。`just switch` は Linux で使う。
+`chezmoi/.chezmoi.toml.tmpl` を変えたら、`chezmoi init --source ~/dotfiles/chezmoi` を実行して
+`~/.config/chezmoi/chezmoi.toml` を作り直す。
 
-`chezmoi` は `~/.config/chezmoi/chezmoi.toml` の `sourceDir` でこのリポジトリの `chezmoi/` を参照する。
-例えば以下のように設定しておく。
+設定ファイルを変えるときは `chezmoi/` を直接編集するか、`chezmoi add` / `chezmoi re-add` で取り込む。
+未管理のファイルは `chezmoi add <path>` で追加できる。
+取り込んだ変更は `git add` してから `git diff --cached` で確認する（新しく追加したファイルは `git diff` に出ない）。
+公開リポジトリなので、何を載せてよいかは [AGENTS.md](AGENTS.md) に従う。
 
-```toml
-sourceDir = "~/dotfiles/chezmoi"
-```
+### macOS
 
-設定後は `--source` を付けずに `chezmoi/` 配下の内容をローカル環境へ反映できる。
-なお、`chezmoi/.chezmoi.toml.tmpl` を変えたら、`chezmoi init` で手元の `~/.config/chezmoi/chezmoi.toml` を作り直す。
+macOS では Home Manager を [nix-darwin](https://github.com/nix-darwin/nix-darwin) に組み込む。
+このリポジトリは `darwinModules.mac` を公開するが、実機用の flake は含まない。
+`darwinModules.mac` を import し、`system.primaryUser` に自分のユーザー名を設定した flake を別に用意する。
+初回は `darwin-rebuild` が PATH にないため、nix-darwin の手順に従って
+`sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .#<host>` で先に適用する
+（`<host>` は flake の `darwinConfigurations` の名前）。
+2 回目以降は、その flake のディレクトリで `sudo darwin-rebuild switch --flake .` を実行する。
+`darwin-rebuild` は fish 補完を再生成しないので、適用後に `nix develop` へ入り、
+このリポジトリで `just refresh-fish-completions` を実行する。
 
-```sh
-chezmoi diff         # 反映差分を確認
-chezmoi apply        # ローカルに反映
-chezmoi add ~/.zshrc # 既存ファイルを管理対象に追加
-```
+`darwinConfigurations."ci-mac"` は CI で評価するためだけの構成で、実機用ではない。
+`nix.enable = false` のため、nix-darwin は Nix を管理しない。Nix は先に導入しておく。
+chezmoi の初期化と反映は、「セットアップ」と同じ手順で行う。
+`just switch` は Linux 用である。
 
-`chezmoi add` や `chezmoi re-add` で取り込んだ変更は、`git add` してから `git diff --cached` で確認し（新しく追加したファイルは `git diff` に出ない）、仕事の情報や秘密が入っていないことを確かめてから作業ブランチで PR にする。`main` へは直接 commit・push しない。
+## 構成
+
+- `nix/`: flake の出力（`nix/flake/`）、Home Manager と nix-darwin のモジュール（`nix/modules/`）、
+  自作パッケージ（`nix/packages/`）。
+- `chezmoi/`: chezmoi のソース状態。fish、zsh、zed などの設定ファイル。
+- `scripts/`: fish 補完の再生成と CI 用のスクリプト。
+- `docs/`: CI とトラブルシューティングの説明。
+
+Home Manager が生成する設定ファイル（`home.file`）は `nix/modules/home/programs/` の各モジュールに置く。
 
 ## コマンド
 
-### Home Manager / Nix
+レシピの一覧と説明は `just` を引数なしで実行すると出る。
+devShell の外からは `nix develop -c just` で同じものが出る。
+レシピの説明は justfile のコメントから作られるので、コマンドの一覧はここには書かない。
 
-```sh
-just                # コマンド一覧の表示
-just switch         # Home Manager 設定を適用
-just dry-run        # 適用内容を確認（dry-run）
-just news           # Home Manager 更新情報を確認
-just refresh-fish-completions # 管理している fish 補完を手動更新
-just update         # nix flake update
-just upgrade        # pull（rebase）+ 設定を適用 + 古い世代を削除
-```
+## CI
 
-更新は GitHub Actions が行い、更新 1 件ごとに GitHub App の名前で PR を出して auto-merge を有効にする。マージは main の ruleset の required status checks が通ってから行われる。
-
-- flake input は input ごとに 1 PR にする。`update-flake.yaml` は毎日 06:00 JST に、公開から 3 日経ったコミットまで上げる。`update-flake-frequent.yaml` は 3 時間ごとに、待たずに最新まで上げる。どちらで上げるかは `scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` で決める。
-- 自作パッケージはパッケージごとに 1 PR にする。`update-packages.yaml` が毎週月曜 06:30 JST に上げる。
-- ワークフローが使う Actions は、Dependabot が公開から 3 日経った版に上げ、`dependabot-auto-merge.yaml` が auto-merge を有効にする。
-- 更新 PR が main に入るたびに、`auto-rebase.yaml` が残りの更新 PR を main に rebase する。
-
-リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置く。App には Contents と Pull requests の read/write だけを付ける。
-
-### CI
-
-デフォルトではどれも全ファイルに対して実行される。
-末尾にファイルパスを付けると、そのファイルだけに対して実行できる。
-
-```sh
-just fmt        # nixfmt 実行
-just fmt-check  # nixfmt --check 実行
-just lint       # statix と deadnix を実行
-just ci         # just fmt と just lint を実行
-```
+PR と main への push で CI が動く。main の ruleset が必須にするのは Build、Lint、Tirith の 3 つ。
+手元で実行できるチェックと CI の違いは [docs/ci.md](docs/ci.md) を見る。
 
 ## ドキュメント
 
+- [CI と自動更新](docs/ci.md)
 - [トラブルシューティング](docs/troubleshoot.md)
+- [AGENTS.md](AGENTS.md): エージェント向けの作業ルール
+- [LICENSE](LICENSE): MIT
