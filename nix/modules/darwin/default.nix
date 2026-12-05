@@ -40,7 +40,7 @@ in
     ];
   };
 
-  launchd.agents.opencode-service = {
+  launchd.agents.opencode-server-for-hex = {
     enable = true;
     config = {
       ProgramArguments = [

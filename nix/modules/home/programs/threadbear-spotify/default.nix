@@ -4,8 +4,8 @@
   pkgs,
   ...
 }:
-lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-  home.activation.threadbearSpotifyPatch = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+let
+  copyPatchWithFreshMtime = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     target="$HOME/.threadbear/patches/spotify.ts"
     if ! cmp -s ${./spotify.ts} "$target"; then
       run mkdir -p "$(dirname "$target")"
@@ -13,6 +13,9 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       run install -m 644 ${./spotify.ts} "$target"
     fi
   '';
+in
+lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.activation.threadbearSpotifyPatchCopiedWithFreshMtime = copyPatchWithFreshMtime;
 
   launchd.agents.threadbear-spotify-player = {
     enable = true;
