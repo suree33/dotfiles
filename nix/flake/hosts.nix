@@ -1,5 +1,6 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 let
+  updatePolicy = import ./update-policy.nix { inherit lib; };
   mac =
     { config, ... }:
     let
@@ -32,12 +33,16 @@ in
         config.allowUnfree = true;
       };
       extraSpecialArgs = { inherit inputs; };
-      modules = [ ../modules/linux/quokka.nix ];
+      modules = [
+        ../modules/linux/quokka.nix
+        updatePolicy
+      ];
     };
 
     darwinConfigurations."ci-mac" = inputs.nix-darwin.lib.darwinSystem {
       modules = [
         mac
+        updatePolicy
         { system.primaryUser = "runner"; }
       ];
     };

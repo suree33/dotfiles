@@ -2,7 +2,7 @@
 # Copyright (c) 2022 Ryotaro "Justin" Kimura, MIT License
 
 use std/assert
-use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version tracked-inputs update-coverage-errors]
+use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version tracked-inputs update-coverage-errors frequent-inputs]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -87,10 +87,11 @@ def main [] {
     }
     assert equal (tracked-inputs $coverage) [gh rawtar rex]
     let errors = update-coverage-errors $coverage
-    assert equal ($errors | length) 2
-    assert ($errors | any {|e| ($e | str contains "'rawtar'") and ($e | str contains 'FREQUENT_INPUTS') })
-    assert ($errors | any {|e| ($e | str contains "'rawtar'") and ($e | str contains 'locked-version') })
+    assert equal ($errors | length) 1
+    assert (($errors | first) | str contains "'rawtar': locked-version cannot name its version")
     assert not ($errors | any {|e| ($e | str contains "'rex'") or ($e | str contains "'gh'") })
+
+    assert ('rex' in (frequent-inputs))
 
     print 'Flake input regression checks passed'
 }

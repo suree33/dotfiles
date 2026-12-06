@@ -1,6 +1,6 @@
 # ryoppippi/dotfiles の .github/actions/discover-flake-inputs（79e32fb, MIT, Copyright (c) 2022 Ryotaro "Justin" Kimura）を元にしている。
 
-use flake-inputs.nu [FREQUENT_INPUTS root-input locked-version tracked-inputs]
+use flake-inputs.nu [frequent-inputs root-input locked-version tracked-inputs]
 
 def matrix-entry [name: string, node: record]: nothing -> record {
     {
@@ -21,9 +21,10 @@ def main [mode: string] {
     }
 
     let nodes = (nix flake metadata --json --no-write-lock-file | from json | get locks.nodes)
+    let frequent_names = frequent-inputs
     let entries = (
         tracked-inputs $nodes
-        | where {|name| ($name in $FREQUENT_INPUTS) == $frequent }
+        | where {|name| ($name in $frequent_names) == $frequent }
         | each {|name| matrix-entry $name (root-input $nodes $name) }
     )
 
