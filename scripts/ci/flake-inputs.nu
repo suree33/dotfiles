@@ -3,7 +3,7 @@
 
 const PAGE_SIZE = 128
 
-# 待機日数なしで上げる input。GitHub 以外の input はここに入れる（nix/flake/update-policy.nix が評価時に検査する）
+# 待機日数なしで上げる input。GitHub 以外の input はここに入れる（nix/flake/lock-policy.nix が評価時に検査する）
 const FREQUENT_FILE = path self frequent-inputs.json
 
 export def frequent-inputs []: nothing -> list<string> {
