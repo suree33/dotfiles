@@ -7,16 +7,19 @@
 <title>Spotify</title>
 <style>
   :root { --bg: light-dark(#ffffff, #1e1e1e); --fg: light-dark(rgb(0 0 0 / .85), rgb(255 255 255 / .85)); --sub: light-dark(rgb(0 0 0 / .5), rgb(255 255 255 / .55));
-          --track: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .1)); --accent: light-dark(#007aff, #0a84ff); }
+          --track: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .1)); --accent: light-dark(#007aff, #0a84ff);
+          --threadbear-label-size: 13px; --threadbear-detail-size: 12px; --threadbear-small-size: 11px;
+          --threadbear-thumbnail-size: 56px; --threadbear-panel-inline-inset: 18px;
+          --threadbear-player-column-gap: 10px; --threadbear-player-compact-gap: 8px; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
-  main { padding: 0 18px; }
-  #player { display: grid; grid-template-columns: 56px 1fr; gap: 2px 10px; align-items: center; }
-  img { grid-row: 1 / 4; width: 56px; height: 56px; object-fit: cover; border-radius: 4px; background: var(--track); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: var(--threadbear-label-size)/1.35 -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
+  main { padding: 0 var(--threadbear-panel-inline-inset); }
+  #player { display: grid; grid-template-columns: 56px 1fr; gap: 2px var(--threadbear-player-column-gap); align-items: center; }
+  img { grid-row: 1 / 4; width: var(--threadbear-thumbnail-size); height: var(--threadbear-thumbnail-size); object-fit: cover; border-radius: 4px; background: var(--track); }
   #title, #sub, .progress { min-width: 0; }
   #title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #sub { color: var(--sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .progress { margin-top: 4px; display: flex; align-items: center; gap: 6px; color: var(--sub); font-size: 11px; font-variant-numeric: tabular-nums; }
+  #sub { color: var(--sub); font-size: var(--threadbear-detail-size); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { margin-top: 4px; display: flex; align-items: center; gap: 6px; color: var(--sub); font-size: var(--threadbear-small-size); font-variant-numeric: tabular-nums; }
   .bar { flex: 1; height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; }
   .bar > div { height: 100%; width: 0; background: var(--fg); }
   main { cursor: pointer; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
@@ -24,7 +27,7 @@
   #empty { margin: 0; color: var(--sub); }
   @media (max-height: 90px) {
     #art, .progress, #album { display: none; }
-    #player { display: flex; align-items: baseline; gap: 8px; }
+    #player { display: flex; align-items: baseline; gap: var(--threadbear-player-compact-gap); }
     #title { flex: 0 1 auto; }
     #sub { flex: 1 1 0; }
   }
