@@ -157,6 +157,11 @@ def test-reusable-workflows [] {
     with-fixture {|root|
         write ($root | path join .github/workflows/_ok.yaml) "on:\n  workflow_call:\n    inputs: {}\njobs: {}\n"
         expect-clean (check-reusable-workflows $root)
+        write ($root | path join .github/workflows/_scalar.yaml) "on: workflow_call\njobs: {}\n"
+        expect-clean (check-reusable-workflows $root)
+        write ($root | path join .github/workflows/_list.yaml) "on: [workflow_call, push]\njobs: {}\n"
+        expect-fail (check-reusable-workflows $root) "_list.yaml: reusable workflows"
+        rm ($root | path join .github/workflows/_list.yaml)
         write ($root | path join .github/workflows/_bad.yaml) "on:\n  workflow_call:\n  push:\njobs: {}\n"
         expect-fail (check-reusable-workflows $root) "must only have 'on: workflow_call'"
     }
@@ -166,8 +171,13 @@ def test-home-files [] {
     with-fixture {|root|
         write ($root | path join nix/modules/home/programs/x/default.nix) "{ home.file.\".x\".text = \"\"; }\n"
         expect-clean (check-home-files $root)
-        write ($root | path join nix/modules/linux/host.nix) "{\n  home.file.\".y\".text = \"\";\n}\n"
-        expect-fail (check-home-files $root) 'host.nix:2: home.file belongs'
+        write ($root | path join nix/modules/linux/strings.nix) "{ pkgs, ... }:\n{\n  description = \"home.file = { } goes in programs\";\n  home = {\n    packages = [ pkgs.hello ];\n    sessionVariables.A = \"}\";\n  };\n}\n"
+        expect-clean (check-home-files $root)
+        write ($root | path join nix/modules/linux/dotted.nix) "{\n  home.file.\".y\".text = \"\";\n}\n"
+        expect-fail (check-home-files $root) 'dotted.nix: home.file belongs'
+        rm ($root | path join nix/modules/linux/dotted.nix)
+        write ($root | path join nix/modules/linux/nested.nix) "{\n  home = {\n    username = \"u\";\n    file = { \".y\".text = \"\"; };\n  };\n}\n"
+        expect-fail (check-home-files $root) 'nested.nix: home.file belongs'
     }
 }
 

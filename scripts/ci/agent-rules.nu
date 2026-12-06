@@ -233,9 +233,37 @@ export def check-emails [root: path, files: list<string>]: nothing -> list<strin
 export def check-reusable-workflows [root: path]: nothing -> list<string> {
     glob $"($root)/.github/workflows/_*.{yaml,yml}"
     | sort
-    | each {|file| {file: $file, triggers: (open $file | get on | columns)} }
+    | each {|file| {file: $file, triggers: (open $file | get -o on | trigger-names)} }
     | where {|it| $it.triggers != [workflow_call] }
     | each {|it| $"($it.file): reusable workflows \(_*.yaml\) must only have 'on: workflow_call', found ($it.triggers | str join ', '); rename it without '_' or drop the other triggers" }
+}
+
+def trigger-names []: any -> list<string> {
+    match ($in | describe | str replace --regex '<.*' '') {
+        record => ($in | columns)
+        list => ($in | each {|it| $it | into string })
+        string => [$in]
+        _ => []
+    }
+}
+
+# nix-instantiate --parse は a.b = を入れ子の attrset に直し、同じ attrset の定義をまとめ、コメントを落とす
+def attr-keys [expr: string]: nothing -> list<string> {
+    mut body = $expr
+    loop {
+        let next = $body | str replace --all --regex '\{[^{}]*\}' '_'
+        if $next == $body { break }
+        $body = $next
+    }
+    $body | split row '}' | first | parse --regex r#'(?:^|;)\s*(?<key>[A-Za-z_][\w'-]*) ='# | get key
+}
+
+export def defines-home-file [file: path]: nothing -> bool {
+    ^nix-instantiate --parse $file
+    | str replace --all --regex '"(?:[^"\\]|\\.)*"' '""'
+    | split row 'home = {'
+    | skip 1
+    | any {|rest| 'file' in (attr-keys $rest) }
 }
 
 # home.file は programs/ の各モジュールか home/default.nix に置く
@@ -243,10 +271,8 @@ export def check-home-files [root: path]: nothing -> list<string> {
     glob $"($root)/nix/**/*.nix"
     | where {|file| not ($file | str contains '/nix/modules/home/programs/') and not ($file ends-with 'nix/modules/home/default.nix') }
     | sort
-    | each {|file| numbered-lines $file }
-    | flatten
-    | where code =~ '\bhome\.file\b'
-    | each {|l| $"($l.file):($l.line): home.file belongs in the program's module under nix/modules/home/programs/" }
+    | where {|file| defines-home-file $file }
+    | each {|file| $"($file): home.file belongs in the program's module under nix/modules/home/programs/" }
 }
 
 export def check-flake-updates [root: path]: nothing -> list<string> {

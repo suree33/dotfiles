@@ -6,7 +6,11 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 pkg_root="nix/packages"
 
-if [ -n "$(git status --porcelain -- "${pkg_root}")" ]; then
+pkg_status="$(git status --porcelain -- "${pkg_root}")" || {
+  echo "update-packages: ${pkg_root} の git status が失敗した" >&2
+  exit 1
+}
+if [ -n "${pkg_status}" ]; then
   echo "update-packages: ${pkg_root} に未コミットの変更がある。失敗時に HEAD へ戻すと消えるので、先にコミットか stash する" >&2
   exit 1
 fi
