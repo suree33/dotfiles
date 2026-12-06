@@ -2,7 +2,7 @@
 # Copyright (c) 2022 Ryotaro "Justin" Kimura, MIT License
 
 use std/assert
-use flake-inputs.nu [root-input first-parent-expressions select-aged-commit]
+use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -35,6 +35,10 @@ def main [] {
     }
     assert equal (root-input $nodes nixpkgs | get original.ref) nixos-unstable
     assert equal (root-input $nodes missing) null
+
+    assert equal (locked-version {rev: '0239e853ab12cd34'}) '0239e853'
+    assert equal (locked-version {url: 'https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz'}) '1.0.1'
+    assert equal (locked-version {}) 'unknown'
 
     let repository = mktemp -d
     try {
