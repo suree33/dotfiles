@@ -25,6 +25,7 @@ nix develop
 
 devShell には `home-manager`、`nixfmt`、`nushell` などが入っている。`just` も devShell で使える。
 以下のコマンドは devShell の中で実行する。
+バイナリキャッシュが効かずビルドが走るときは `just doctor` を実行する。
 
 ## セットアップ
 
@@ -72,8 +73,7 @@ chezmoi の初期化と反映は、「セットアップ」と同じ手順で行
 - `nix/`: flake の出力（`nix/flake/`）、Home Manager と nix-darwin のモジュール（`nix/modules/`）、
   自作パッケージ（`nix/packages/`）。
 - `chezmoi/`: chezmoi のソース状態。fish、zsh、zed などの設定ファイル。
-- `scripts/`: fish 補完の再生成と CI 用のスクリプト。
-- `docs/`: CI とトラブルシューティングの説明。
+- `scripts/`: fish 補完の再生成、`just doctor`、CI 用のスクリプト。
 
 Home Manager が生成する設定ファイル（`home.file`）は `nix/modules/home/programs/` の各モジュールに置く。
 
@@ -86,11 +86,11 @@ devShell の外からは `nix develop -c just` で同じものが出る。
 ## CI
 
 PR と main への push で CI が動く。main の ruleset が必須にするのは Build、Lint、Tirith の 3 つ。
-手元で実行できるチェックと CI の違いは [docs/ci.md](docs/ci.md) を見る。
+flake input とパッケージの更新 PR は CI が作り、必須チェックが通ると auto-merge される。
+PR は GitHub App で作るので、secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置く
+（App の権限は Contents と Pull requests の read/write）。
 
 ## ドキュメント
 
-- [CI と自動更新](docs/ci.md)
-- [トラブルシューティング](docs/troubleshoot.md)
 - [AGENTS.md](AGENTS.md): エージェント向けの作業ルール
 - [LICENSE](LICENSE): MIT

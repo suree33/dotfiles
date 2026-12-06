@@ -2,7 +2,7 @@
 # Copyright (c) 2022 Ryotaro "Justin" Kimura, MIT License
 
 use std/assert
-use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version]
+use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version tracked-inputs update-coverage-errors]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -78,5 +78,19 @@ def main [] {
         error make $err
     }
     rm -rf $repository
+    let coverage = {
+        root: {inputs: {gh: gh_1, rex: rex_1, rawtar: tar_1, pinned: pin_1, follow: [gh, nixpkgs]}}
+        gh_1: {locked: {type: github, rev: '0239e853ab12cd34'}, original: {type: github}}
+        rex_1: {locked: {type: tarball, url: 'https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz'}, original: {type: tarball}}
+        tar_1: {locked: {type: tarball, url: 'https://example.com/latest'}, original: {type: tarball}}
+        pin_1: {locked: {type: tarball, url: 'https://example.com/x'}, original: {type: github, rev: abc}}
+    }
+    assert equal (tracked-inputs $coverage) [gh rawtar rex]
+    let errors = update-coverage-errors $coverage
+    assert equal ($errors | length) 2
+    assert ($errors | any {|e| ($e | str contains "'rawtar'") and ($e | str contains 'FREQUENT_INPUTS') })
+    assert ($errors | any {|e| ($e | str contains "'rawtar'") and ($e | str contains 'locked-version') })
+    assert not ($errors | any {|e| ($e | str contains "'rex'") or ($e | str contains "'gh'") })
+
     print 'Flake input regression checks passed'
 }

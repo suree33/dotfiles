@@ -1,5 +1,7 @@
 # Agent 向けの散文ルールを機械的に検査する。
 
+use flake-inputs.nu [update-coverage-errors]
+
 const INTERACTIVE_FIX = "guard it with 'if status is-interactive' or 'status is-interactive; or return'"
 const DARWIN_FIX = "the consuming flake sets user and host names; remove it from nix/modules/darwin"
 const DARWIN_PATTERN = '(/Users/|homeDirectory|home\.username|hostName|HostName|computerName|\bprimaryUser\s*=)'
@@ -227,6 +229,18 @@ export def check-emails [root: path, files: list<string>]: nothing -> list<strin
     | flatten
 }
 
+export def check-flake-updates [root: path]: nothing -> list<string> {
+    open --raw ($root | path join flake.lock) | from json | get nodes | update-coverage-errors $in
+}
+
+# Claude Code は AGENTS.md を読まないので、CLAUDE.md を symlink にして同じ指示を渡す
+export def check-agent-instructions [root: path]: nothing -> list<string> {
+    let link = $root | path join CLAUDE.md
+    if not ($root | path join AGENTS.md | path exists) { return [] }
+    if ($link | path type) == 'symlink' and (^readlink $link | str trim) == 'AGENTS.md' { return [] }
+    ['CLAUDE.md must be a symlink to AGENTS.md so Claude Code loads the same instructions; run ln -sf AGENTS.md CLAUDE.md']
+}
+
 def main [] {
     let root = $env.FILE_PWD | path dirname | path dirname
     let tracked = ^git -C $root ls-files | lines
@@ -236,6 +250,8 @@ def main [] {
         (check-justfile ($root | path join justfile))
         (check-darwin ($root | path join nix/modules/darwin))
         (check-emails $root ($tracked | where {|file| $file != 'flake.lock' }))
+        (check-flake-updates $root)
+        (check-agent-instructions $root)
     ]
     | flatten
     if ($violations | is-not-empty) {

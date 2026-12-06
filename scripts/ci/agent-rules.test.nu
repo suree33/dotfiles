@@ -1,5 +1,6 @@
 use std/assert
 use agent-rules.nu [
+    check-agent-instructions
     check-darwin
     check-emails
     check-docs
@@ -135,11 +136,25 @@ def test-emails [] {
     }
 }
 
+def test-agent-instructions [] {
+    with-fixture {|root|
+        expect-clean (check-agent-instructions $root)
+        write ($root | path join AGENTS.md) "- rule\n"
+        expect-fail (check-agent-instructions $root) 'CLAUDE.md must be a symlink to AGENTS.md'
+        write ($root | path join CLAUDE.md) "- rule\n"
+        expect-fail (check-agent-instructions $root) 'CLAUDE.md must be a symlink to AGENTS.md'
+        rm ($root | path join CLAUDE.md)
+        ^ln -s AGENTS.md ($root | path join CLAUDE.md)
+        expect-clean (check-agent-instructions $root)
+    }
+}
+
 def main [] {
     test-fish
     test-docs
     test-justfile
     test-darwin
     test-emails
+    test-agent-instructions
     print 'Agent rule regression checks passed'
 }

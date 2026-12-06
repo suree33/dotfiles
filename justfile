@@ -25,11 +25,11 @@ news *args:
 clean:
   nix-collect-garbage --delete-older-than 7d
 
-# flake input を更新する。引数は nix flake update に渡す
+# flake input を CI の待機日数なしで今すぐ更新する（緊急時用）。引数は nix flake update に渡す
 update *args:
   nix flake update {{args}}
 
-# 自作パッケージ（nix/packages）を最新版へ。名前を渡すとそれだけ
+# 自作パッケージ（nix/packages）を最新版へ（緊急時用。失敗は HEAD に戻すので先にコミット）。名前を渡すとそれだけ
 update-packages *names:
   ./scripts/update-packages.sh {{names}}
 
@@ -72,6 +72,11 @@ test:
   nu --no-config-file scripts/ci/agent-rules.test.nu
   bash scripts/ci/publish-updates.test.sh
   bash scripts/ci/download-proposals.test.sh
+  bash scripts/doctor.test.sh
+
+# Nix がこの flake のバイナリキャッシュを使えるか確かめる
+doctor:
+  bash scripts/doctor.sh
 
 # fmt と lint をまとめて実行する
 ci *args:

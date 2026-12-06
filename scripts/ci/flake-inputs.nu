@@ -3,6 +3,9 @@
 
 const PAGE_SIZE = 128
 
+# rev もコミット日時も無い tarball などは、待機日数を測れないので frequent で待たずに上げる
+export const FREQUENT_INPUTS = [llm-agents agent-skills rex]
+
 export def root-input [nodes: record, name: string] {
     let node = $nodes.root.inputs | get -o $name
     if $node == null { return null }
@@ -86,4 +89,27 @@ export def locked-version [locked: record]: nothing -> string {
         null => ($locked.url? | default '' | parse --regex '/(?<version>[^/]+)\.tar\.gz$' | get -o 0.version | default 'unknown')
         $rev => ($rev | str substring ..<8)
     }
+}
+
+# 自動更新の対象。follows（ノード名ではなくパスの配列）と、rev や dir を固定した input は除く
+export def tracked-inputs [nodes: record]: nothing -> list<string> {
+    $nodes.root.inputs
+    | columns
+    | sort
+    | where {|name| ($nodes.root.inputs | get $name | describe) == 'string' }
+    | where {|name| (root-input $nodes $name | get -o original.rev) == null and (root-input $nodes $name | get -o original.dir) == null }
+}
+
+export def update-coverage-errors [nodes: record]: nothing -> list<string> {
+    tracked-inputs $nodes
+    | each {|name|
+        let locked = root-input $nodes $name | get locked
+        let version = try { locked-version $locked } catch { null }
+        [
+            (if $version in [null unknown] { $"flake input '($name)': locked-version cannot name its version; teach locked-version in scripts/ci/flake-inputs.nu this lock type \(($locked.type? | default unknown)\)" })
+            (if $name not-in $FREQUENT_INPUTS and ($locked.type? | default '') != 'github' { $"flake input '($name)' is a ($locked.type? | default unknown) input; stable updates wait on a GitHub commit date and would skip it forever. Add it to FREQUENT_INPUTS in scripts/ci/flake-inputs.nu" })
+        ]
+        | compact
+    }
+    | flatten
 }
