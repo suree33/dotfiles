@@ -41,6 +41,8 @@
           deadnix
           actionlint
           shellcheck
+          zip
+          unzip
           inputs.home-manager.packages.${system}.default
         ];
       };

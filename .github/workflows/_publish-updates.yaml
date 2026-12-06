@@ -39,32 +39,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           ATTEMPT: ${{ github.run_attempt }}
           KIND: ${{ inputs.kind }}
-        run: |
-          dir="$RUNNER_TEMP/proposals"
-          limit=1048576
-          mkdir -p "$dir"
-          started=$(gh api "$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT" --jq .run_started_at)
-          gh api --paginate "$REPO/actions/runs/$RUN_ID/artifacts" --jq ".artifacts[]
-            | select((.name | startswith(\"update-$KIND-\")) and .created_at >= \"$started\")
-            | \"\(.id)\t\(.name)\t\(.size_in_bytes)\"" |
-            while IFS=$'\t' read -r id name size; do
-              mkdir -p "$dir/$name"
-              tmp=$(mktemp -d)
-              ok=false
-              if [ "$size" -le "$limit" ] && gh api "$REPO/actions/artifacts/$id/zip" > "$tmp/a.zip"; then
-                ok=true
-                for f in title body.md changes.patch; do
-                  unzip -p "$tmp/a.zip" "$f" | head -c "$((limit + 1))" > "$tmp/$f" || ok=false
-                  [ "$(wc -c < "$tmp/$f")" -le "$limit" ] || ok=false
-                done
-              fi
-              if $ok; then
-                mv "$tmp/title" "$tmp/body.md" "$tmp/changes.patch" "$dir/$name/"
-              else
-                echo "::warning::$name を取れませんでした"
-              fi
-              rm -rf "$tmp"
-            done
+        run: scripts/ci/download-proposals.sh
 
       # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、required checks を待つ auto-merge が進まないため
       - name: Create App token
@@ -82,9 +57,5 @@ jobs:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           KIND: ${{ inputs.kind }}
         run: |
-          bot="${APP_SLUG}[bot]"
-          id=$(gh api "/users/${bot}" --jq .id)
-          git config user.name "$bot"
-          git config user.email "${id}+${bot}@users.noreply.github.com"
-          gh auth setup-git
+          scripts/ci/configure-bot-git.sh
           scripts/ci/publish-updates.sh "$KIND" "$RUNNER_TEMP/proposals"

@@ -44,9 +44,5 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
-          bot="${APP_SLUG}[bot]"
-          id=$(gh api "/users/${bot}" --jq .id)
-          git config user.name "$bot"
-          git config user.email "${id}+${bot}@users.noreply.github.com"
-          gh auth setup-git
+          scripts/ci/configure-bot-git.sh
           scripts/ci/rebase-update-prs.sh
