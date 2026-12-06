@@ -1,6 +1,5 @@
 name: 'CI: Nix build'
 
-# ランナーは ubuntu-26.04-arm を ubuntu-24.04-arm にしている（このリポジトリの actionlint がまだ 26.04 を知らないため）。
 # ジョブの name（Build / Tirith）は main の ruleset の required checks と一致させている。
 # Nix に触れない PR でも build-ubuntu は走らせ、ステップだけ飛ばして check を返す
 # （workflow の paths で絞ると check が来ないまま auto-merge が止まる）。
@@ -21,7 +20,7 @@ permissions:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     # pull_request では paths-filter が API で変更ファイルを取る
     permissions:
       contents: read
@@ -45,7 +44,7 @@ jobs:
 
   security:
     name: Tirith
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
@@ -62,14 +61,7 @@ jobs:
         run: nix profile install --inputs-from . nixpkgs#tirith
 
       - name: Scan repository
-        run: |
-          set +e
-          tirith scan . --exclude '.git/**' --exclude '*.pdf' --ci --fail-on critical
-          rc=$?
-          if [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]; then
-            exit 0
-          fi
-          exit "$rc"
+        run: tirith scan . --exclude '.git/**' --exclude '*.pdf' --ci --fail-on critical
 
   build-ubuntu:
     name: Build

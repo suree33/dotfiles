@@ -10,6 +10,7 @@ on:
       - .github/workflows/update-flake.yaml
       - .github/workflows/_update-flake.yaml
       - .github/workflows/_publish-updates.yaml
+      - .github/actions/setup-nix/**
       - scripts/ci/**
 
 concurrency:
