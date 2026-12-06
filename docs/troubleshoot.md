@@ -4,7 +4,7 @@
 
 ### 症状
 
-`just switch` 実行時に以下のような警告が出て、バイナリキャッシュが使われずビルドが走る。
+`just switch` や `darwin-rebuild switch` の実行時に以下のような警告が出て、バイナリキャッシュが使われずビルドが走る。
 
 ```plaintext
 ignoring untrusted substituter 'https://cache.numtide.com', you are not a trusted user
@@ -20,7 +20,7 @@ ignoring untrusted substituter 'https://cache.numtide.com', you are not a truste
 `/etc/nix/nix.conf` に自分のユーザー名を `trusted-users` へ追加する。
 
 ```sh
-sudo vim /etc/nix/nix.conf
+sudoedit /etc/nix/nix.conf
 ```
 
 ```ini
@@ -31,7 +31,11 @@ trusted-users = root <username>
 設定を反映するため、Nix デーモンを再起動する。
 
 ```sh
+# macOS
 sudo launchctl kickstart -k system/org.nixos.nix-daemon
+
+# Linux
+sudo systemctl restart nix-daemon
 ```
 
-その後 `just switch` を再実行すると、キャッシュが利用されてビルドがスキップされるようになる。
+その後、設定を適用し直すと、キャッシュが利用されてビルドがスキップされるようになる。
