@@ -37,6 +37,7 @@ in
 {
   imports = [
     ../home
+    inputs.rex.homeManagerModules.default
   ];
 
   home = {
@@ -55,6 +56,12 @@ in
       llmAgents.dsh
     ];
   };
+
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+  };
+  services.rex.enable = true;
 
   systemd.user.services = {
     firecrawl-local = {

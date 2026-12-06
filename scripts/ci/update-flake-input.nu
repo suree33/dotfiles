@@ -1,6 +1,6 @@
 # ryoppippi/dotfiles の .github/actions/update-flake-input（79e32fb, MIT, Copyright (c) 2022 Ryotaro "Justin" Kimura）を元にしている。
 
-use flake-inputs.nu [root-input aged-commit]
+use flake-inputs.nu [root-input aged-commit locked-version]
 
 const GITHUB_DATE = '%Y-%m-%dT%H:%M:%SZ'
 const TRACKED_PACKAGES = {
@@ -176,7 +176,7 @@ def main [] {
     let version_diff = (render-version-diff $versions_before $versions_after)
     if ($version_diff | is-not-empty) { print $"Package version changes: ($version_diff)" }
 
-    let new_version = ($after.rev? | default 'unknown' | str substring ..<8)
+    let new_version = (locked-version $after)
     write-proposal $name $env.CURRENT_VERSION $new_version $versions_before $versions_after $version_diff
     github-output {updated: true}
 }

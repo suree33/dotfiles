@@ -1,13 +1,13 @@
 # ryoppippi/dotfiles の .github/actions/discover-flake-inputs（79e32fb, MIT, Copyright (c) 2022 Ryotaro "Justin" Kimura）を元にしている。
 
-use flake-inputs.nu root-input
+use flake-inputs.nu [root-input locked-version]
 
-const FREQUENT_INPUTS = [llm-agents agent-skills]
+const FREQUENT_INPUTS = [llm-agents agent-skills rex]
 
 def matrix-entry [name: string, node: record]: nothing -> record {
     {
         name: $name
-        current_version: ($node.locked.rev? | default 'unknown' | str substring ..<8)
+        current_version: (locked-version $node.locked)
         owner: ($node.original.owner? | default '')
         repo: ($node.original.repo? | default '')
         ref: ($node.original.ref? | default '')

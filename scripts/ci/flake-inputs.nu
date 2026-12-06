@@ -80,3 +80,10 @@ export def aged-commit [
         {status: 'unavailable'}
     }
 }
+
+export def locked-version [locked: record]: nothing -> string {
+    match $locked.rev? {
+        null => ($locked.url? | default '' | parse --regex '/(?<version>[^/]+)\.tar\.gz$' | get -o 0.version | default 'unknown')
+        $rev => ($rev | str substring ..<8)
+    }
+}
