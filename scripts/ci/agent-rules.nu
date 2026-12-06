@@ -229,6 +229,26 @@ export def check-emails [root: path, files: list<string>]: nothing -> list<strin
     | flatten
 }
 
+# _ で始まる workflow は reusable。直接の trigger を持たせない
+export def check-reusable-workflows [root: path]: nothing -> list<string> {
+    glob $"($root)/.github/workflows/_*.{yaml,yml}"
+    | sort
+    | each {|file| {file: $file, triggers: (open $file | get on | columns)} }
+    | where {|it| $it.triggers != [workflow_call] }
+    | each {|it| $"($it.file): reusable workflows \(_*.yaml\) must only have 'on: workflow_call', found ($it.triggers | str join ', '); rename it without '_' or drop the other triggers" }
+}
+
+# home.file は programs/ の各モジュールか home/default.nix に置く
+export def check-home-files [root: path]: nothing -> list<string> {
+    glob $"($root)/nix/**/*.nix"
+    | where {|file| not ($file | str contains '/nix/modules/home/programs/') and not ($file ends-with 'nix/modules/home/default.nix') }
+    | sort
+    | each {|file| numbered-lines $file }
+    | flatten
+    | where code =~ '\bhome\.file\b'
+    | each {|l| $"($l.file):($l.line): home.file belongs in the program's module under nix/modules/home/programs/" }
+}
+
 export def check-flake-updates [root: path]: nothing -> list<string> {
     open --raw ($root | path join flake.lock) | from json | get nodes | update-coverage-errors $in
 }
@@ -251,6 +271,8 @@ def main [] {
         (check-darwin ($root | path join nix/modules/darwin))
         (check-emails $root ($tracked | where {|file| $file != 'flake.lock' }))
         (check-flake-updates $root)
+        (check-reusable-workflows $root)
+        (check-home-files $root)
         (check-agent-instructions $root)
     ]
     | flatten

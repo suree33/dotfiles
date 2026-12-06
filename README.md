@@ -66,7 +66,6 @@ macOS では Home Manager を [nix-darwin](https://github.com/nix-darwin/nix-dar
 `darwinConfigurations."ci-mac"` は CI で評価するためだけの構成で、実機用ではない。
 `nix.enable = false` のため、nix-darwin は Nix を管理しない。Nix は先に導入しておく。
 chezmoi の初期化と反映は、「セットアップ」と同じ手順で行う。
-`just switch` は Linux 用である。
 
 ## 構成
 
@@ -85,7 +84,7 @@ devShell の外からは `nix develop -c just` で同じものが出る。
 
 ## CI
 
-PR と main への push で CI が動く。main の ruleset が必須にするのは Build、Lint、Tirith の 3 つ。
+PR を出す前に `just verify` を実行する。main の ruleset が必須にするのは Build、Lint、Tirith の 3 つ。
 flake input とパッケージの更新 PR は CI が作り、必須チェックが通ると auto-merge される。
 PR は GitHub App で作るので、secrets に `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` を置く
 （App の権限は Contents と Pull requests の read/write）。

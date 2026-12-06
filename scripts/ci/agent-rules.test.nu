@@ -1,6 +1,8 @@
 use std/assert
 use agent-rules.nu [
     check-agent-instructions
+    check-home-files
+    check-reusable-workflows
     check-darwin
     check-emails
     check-docs
@@ -149,6 +151,24 @@ def test-agent-instructions [] {
     }
 }
 
+def test-reusable-workflows [] {
+    with-fixture {|root|
+        write ($root | path join .github/workflows/_ok.yaml) "on:\n  workflow_call:\n    inputs: {}\njobs: {}\n"
+        expect-clean (check-reusable-workflows $root)
+        write ($root | path join .github/workflows/_bad.yaml) "on:\n  workflow_call:\n  push:\njobs: {}\n"
+        expect-fail (check-reusable-workflows $root) "must only have 'on: workflow_call'"
+    }
+}
+
+def test-home-files [] {
+    with-fixture {|root|
+        write ($root | path join nix/modules/home/programs/x/default.nix) "{ home.file.\".x\".text = \"\"; }\n"
+        expect-clean (check-home-files $root)
+        write ($root | path join nix/modules/linux/host.nix) "{\n  home.file.\".y\".text = \"\";\n}\n"
+        expect-fail (check-home-files $root) 'host.nix:2: home.file belongs'
+    }
+}
+
 def main [] {
     test-fish
     test-docs
@@ -156,5 +176,7 @@ def main [] {
     test-darwin
     test-emails
     test-agent-instructions
+    test-reusable-workflows
+    test-home-files
     print 'Agent rule regression checks passed'
 }

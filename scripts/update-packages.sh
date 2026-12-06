@@ -5,6 +5,11 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 pkg_root="nix/packages"
+
+if [ -n "$(git status --porcelain -- "${pkg_root}")" ]; then
+  echo "update-packages: ${pkg_root} に未コミットの変更がある。失敗時に HEAD へ戻すと消えるので、先にコミットか stash する" >&2
+  exit 1
+fi
 system="$(nix eval --raw --impure --expr builtins.currentSystem)"
 nix_update=(nix run --inputs-from . nixpkgs#nix-update --)
 

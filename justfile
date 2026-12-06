@@ -4,7 +4,8 @@ set shell := ["bash", "-cu"]
 default:
   @just --list
 
-# Home Manager 設定を適用する。引数は home-manager に渡す
+# Home Manager 設定を適用する（Linux。macOS は darwin-rebuild）。引数は home-manager に渡す
+[linux]
 switch *args:
   home-manager switch --flake . -b hm-backup {{args}}
   just refresh-fish-completions
@@ -29,7 +30,7 @@ clean:
 update *args:
   nix flake update {{args}}
 
-# 自作パッケージ（nix/packages）を最新版へ（緊急時用。失敗は HEAD に戻すので先にコミット）。名前を渡すとそれだけ
+# 自作パッケージ（nix/packages）を最新版へ（緊急時用）。名前を渡すとそれだけ
 update-packages *names:
   ./scripts/update-packages.sh {{names}}
 
@@ -77,6 +78,14 @@ test:
 # Nix がこの flake のバイナリキャッシュを使えるか確かめる
 doctor:
   bash scripts/doctor.sh
+
+# PR を出す前の検証（CI の Lint と Nix の評価）をまとめて実行する
+verify:
+  just fmt-check
+  just lint
+  just test
+  nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
+  nix eval --raw .#darwinConfigurations.ci-mac.system.drvPath
 
 # fmt と lint をまとめて実行する
 ci *args:
