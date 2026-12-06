@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   changes:
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-latest
     # pull_request では paths-filter が API で変更ファイルを取る
     permissions:
       contents: read
@@ -44,7 +44,7 @@ jobs:
 
   security:
     name: Tirith
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
