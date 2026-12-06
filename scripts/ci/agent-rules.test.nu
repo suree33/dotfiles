@@ -140,14 +140,16 @@ def test-emails [] {
 
 def test-agent-instructions [] {
     with-fixture {|root|
-        expect-clean (check-agent-instructions $root)
+        expect-clean (check-agent-instructions $root [])
         write ($root | path join AGENTS.md) "- rule\n"
-        expect-fail (check-agent-instructions $root) 'CLAUDE.md must be a symlink to AGENTS.md'
+        expect-fail (check-agent-instructions $root [AGENTS.md]) 'CLAUDE.md must be a symlink to AGENTS.md'
         write ($root | path join CLAUDE.md) "- rule\n"
-        expect-fail (check-agent-instructions $root) 'CLAUDE.md must be a symlink to AGENTS.md'
+        expect-fail (check-agent-instructions $root [AGENTS.md CLAUDE.md]) 'CLAUDE.md must be a symlink to AGENTS.md'
         rm ($root | path join CLAUDE.md)
         ^ln -s AGENTS.md ($root | path join CLAUDE.md)
-        expect-clean (check-agent-instructions $root)
+        expect-clean (check-agent-instructions $root [AGENTS.md CLAUDE.md chezmoi/dot_pi/agent/AGENTS.md.tmpl])
+        expect-fail (check-agent-instructions $root [AGENTS.md CLAUDE.md chezmoi/dot_pi/agent/AGENTS.md]) 'chezmoi/dot_pi/agent/AGENTS.md: agents working in this repo auto-load'
+        expect-fail (check-agent-instructions $root [AGENTS.md CLAUDE.md x/.cursorrules]) 'x/.cursorrules: agents working'
     }
 }
 

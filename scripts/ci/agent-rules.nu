@@ -253,12 +253,21 @@ export def check-flake-updates [root: path]: nothing -> list<string> {
     open --raw ($root | path join flake.lock) | from json | get nodes | update-coverage-errors $in
 }
 
-# Claude Code は AGENTS.md を読まないので、CLAUDE.md を symlink にして同じ指示を渡す
-export def check-agent-instructions [root: path]: nothing -> list<string> {
+const INSTRUCTION_FILES = [AGENTS.override.md AGENTS.md agents.md CLAUDE.md claude.md .cursorrules]
+
+# Claude Code は AGENTS.md を読まないので、CLAUDE.md を symlink にして同じ指示を渡す。
+# 下層の同名ファイルは、この repo で作業するエージェントに自動で読み込まれる
+export def check-agent-instructions [root: path, files: list<string>]: nothing -> list<string> {
+    let nested = $files
+    | where {|file| ($file | path basename) in $INSTRUCTION_FILES and ($file | path dirname) != '' }
+    | each {|file| $"($file): agents working in this repo auto-load nested instruction files. Rename it \(e.g. AGENTS.md.tmpl for chezmoi, or point the Nix option at another name\)" }
     let link = $root | path join CLAUDE.md
-    if not ($root | path join AGENTS.md | path exists) { return [] }
-    if ($link | path type) == 'symlink' and (^readlink $link | str trim) == 'AGENTS.md' { return [] }
-    ['CLAUDE.md must be a symlink to AGENTS.md so Claude Code loads the same instructions; run ln -sf AGENTS.md CLAUDE.md']
+    let root_link = if not ($root | path join AGENTS.md | path exists) or (($link | path type) == 'symlink' and (^readlink $link | str trim) == 'AGENTS.md') {
+        []
+    } else {
+        ['CLAUDE.md must be a symlink to AGENTS.md so Claude Code loads the same instructions; run ln -sf AGENTS.md CLAUDE.md']
+    }
+    $nested ++ $root_link
 }
 
 def main [] {
@@ -273,7 +282,7 @@ def main [] {
         (check-flake-updates $root)
         (check-reusable-workflows $root)
         (check-home-files $root)
-        (check-agent-instructions $root)
+        (check-agent-instructions $root $tracked)
     ]
     | flatten
     if ($violations | is-not-empty) {

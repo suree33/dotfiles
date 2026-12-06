@@ -10,7 +10,7 @@ _:
   programs.claude-code = {
     enable = true;
     package = null;
-    context = ./CLAUDE.md;
+    context = ./memory.md;
     hooks."filter-test-output.sh" = ./hooks/filter-test-output.sh;
 
     settings = {
