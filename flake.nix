@@ -39,10 +39,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    agent-skills = {
-      url = "github:Suree33/agent-skills";
-      flake = false;
-    };
     contextual-commits = {
       url = "github:berserkdisruptors/contextual-commits";
       flake = false;

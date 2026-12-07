@@ -1,9 +1,12 @@
 { inputs }:
+let
+  local = "${inputs.self}/skills";
+in
 {
-  ask-codex.source = "${inputs.agent-skills}/skills/ask-codex";
-  cognitive-rhythm-writing.source = "${inputs.agent-skills}/skills/external/cognitive-rhythm-writing";
-  japanese-tech-writing.source = "${inputs.agent-skills}/skills/external/japanese-tech-writing";
-  knowledge.source = "${inputs.agent-skills}/skills/knowledge";
+  ask-claude.source = "${local}/ask-claude";
+  ask-codex.source = "${local}/ask-codex";
+  cognitive-rhythm-writing.source = "${local}/external/cognitive-rhythm-writing";
+  japanese-tech-writing.source = "${local}/external/japanese-tech-writing";
 
   contextual-commit.source = "${inputs.contextual-commits}/skills/contextual-commit";
   recall.source = "${inputs.contextual-commits}/skills/recall";

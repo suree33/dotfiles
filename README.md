@@ -72,7 +72,8 @@ chezmoi の初期化と反映は、「セットアップ」と同じ手順で行
 - `nix/`: flake の出力（`nix/flake/`）、Home Manager と nix-darwin のモジュール（`nix/modules/`）、
   自作パッケージ（`nix/packages/`）。
 - `chezmoi/`: chezmoi のソース状態。fish、zsh、zed などの設定ファイル。
-- `scripts/`: fish 補完の再生成と CI 用のスクリプト。
+- `skills/`: 自作の Agent Skills と、外部から再配布するスキル（`skills/external/`）。[skills/README.md](skills/README.md) を見る。
+- `scripts/`: fish 補完の再生成、外部スキルの同期、CI 用のスクリプト。
 - `docs/`: CI とトラブルシューティングの説明。
 
 Home Manager が生成する設定ファイル（`home.file`）は `nix/modules/home/programs/` の各モジュールに置く。
