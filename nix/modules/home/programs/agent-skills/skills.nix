@@ -1,6 +1,6 @@
 { inputs }:
 let
-  local = ../../../../../skills;
+  local = "${inputs.self}/skills";
 in
 {
   ask-claude.source = "${local}/ask-claude";
