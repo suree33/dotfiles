@@ -4,7 +4,7 @@ let
 in
 {
   imports = [
-    ./nix.nix
+    ./nix
     ./programs/agent-skills
     ./programs/claude-code
     ./programs/codex
