@@ -21,4 +21,4 @@ npx skills add suree33/dotfiles --skill ask-codex
 
 `japanese-tech-writing` と `cognitive-rhythm-writing` は k16shikano の public gist を Unlicense に基づいて再配布している。
 原本の URL は各 `SKILL.md` の frontmatter にある。
-元の gist との同期は `scripts/sync-external-skills` が行い、`.github/workflows/sync-external-skills.yaml` が毎日 PR にする。
+元の gist との同期は `scripts/ci/sync-external-skills.nu` が行い、`.github/workflows/sync-external-skills.yaml` が毎日 PR にする。

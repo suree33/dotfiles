@@ -8,7 +8,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/sync-external-skills.yaml
-      - scripts/sync-external-skills
+      - scripts/ci/sync-external-skills.nu
       - skills/external/**
 
 concurrency:
@@ -32,18 +32,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.x"
-
-      - name: Install dependencies
-        run: python -m pip install --requirement skills/external/requirements.txt
-
-      - name: Self-test
-        run: scripts/sync-external-skills --self-test
+      - uses: ./.github/actions/setup-nix
 
       - name: Sync external skills
-        run: scripts/sync-external-skills
+        run: nix develop -c nu scripts/ci/sync-external-skills.nu
 
       # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、必須チェックが揃わないため
       - name: Create App token
@@ -65,4 +57,4 @@ jobs:
           add-paths: skills/external
           commit-message: "chore(external-skills): sync redistributed skills"
           title: "chore(external-skills): sync redistributed skills"
-          body: "Upstream gist の変更を `scripts/sync-external-skills` で同期します。"
+          body: "Upstream gist の変更を `scripts/ci/sync-external-skills.nu` で同期します。"

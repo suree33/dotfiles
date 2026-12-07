@@ -70,6 +70,7 @@ test:
   nu --no-config-file scripts/ci/flake-inputs.test.nu
   nu --no-config-file scripts/ci/agent-rules.nu
   nu --no-config-file scripts/ci/agent-rules.test.nu
+  nu --no-config-file scripts/ci/sync-external-skills.test.nu
   bash scripts/ci/publish-updates.test.sh
   bash scripts/ci/download-proposals.test.sh
 
