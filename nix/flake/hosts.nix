@@ -8,7 +8,7 @@ let
     {
       imports = [
         inputs.home-manager.darwinModules.home-manager
-        ../modules/darwin/system.nix
+        ../hosts/mac
       ];
 
       # Home Manager はホームディレクトリをここから読む（nix-darwin の既定は null）
@@ -18,7 +18,7 @@ let
         useGlobalPkgs = true;
         backupFileExtension = "hm-backup";
         extraSpecialArgs = { inherit inputs; };
-        users.${user}.imports = [ ../modules/darwin ];
+        users.${user}.imports = [ ../hosts/mac/home.nix ];
       };
     };
 in
@@ -32,7 +32,7 @@ in
         config.allowUnfree = true;
       };
       extraSpecialArgs = { inherit inputs; };
-      modules = [ ../modules/linux/quokka.nix ];
+      modules = [ ../hosts/quokka ];
     };
 
     darwinConfigurations."ci-mac" = inputs.nix-darwin.lib.darwinSystem {

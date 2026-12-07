@@ -15,7 +15,7 @@ chezmoi は fish、zsh、zed など、Home Manager で表現しづらい設定�
 - Nix（flakes を有効にする）を導入しておく。導入手順は [Nix の配布ページ](https://nixos.org/download/) を見る。
 - このリポジトリを `~/dotfiles` に clone する。`chezmoi/.chezmoi.toml.tmpl` が `~/dotfiles/chezmoi` を前提にしている。
 - このリポジトリは作者個人の設定である。そのままでは動かない。`nix/flake/hosts.nix` の `homeConfigurations."suree"` と、
-  `nix/modules/linux/quokka.nix` の `username`、`homeDirectory` を自分の値に変える。
+  `nix/hosts/quokka/default.nix` の `username`、`homeDirectory` を自分の値に変える。
 
 ```sh
 git clone https://github.com/suree33/dotfiles.git ~/dotfiles
@@ -69,8 +69,8 @@ chezmoi の初期化と反映は、「セットアップ」と同じ手順で行
 
 ## 構成
 
-- `nix/`: flake の出力（`nix/flake/`）、Home Manager と nix-darwin のモジュール（`nix/modules/`）、
-  自作パッケージ（`nix/packages/`）。
+- `nix/`: flake の出力（`nix/flake/`）、ホストごとの構成（`nix/hosts/`）、ホストをまたいで使うモジュール（`nix/modules/`。
+  nix-darwin は `darwin/`、Home Manager は `home/`）、自作パッケージ（`nix/packages/`）。
 - `chezmoi/`: chezmoi のソース状態。fish、zsh、zed などの設定ファイル。
 - `skills/`: 自作の Agent Skills と、外部から再配布するスキル（`skills/external/`）。[skills/README.md](skills/README.md) を見る。
 - `scripts/`: fish 補完の再生成、外部スキルの同期、CI 用のスクリプト。

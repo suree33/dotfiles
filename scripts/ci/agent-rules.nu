@@ -1,7 +1,7 @@
 # Agent 向けの散文ルールを機械的に検査する。
 
 const INTERACTIVE_FIX = "guard it with 'if status is-interactive' or 'status is-interactive; or return'"
-const DARWIN_FIX = "the consuming flake sets user and host names; remove it from nix/modules/darwin"
+const DARWIN_FIX = "the consuming flake sets user and host names; remove it from nix/modules/darwin and nix/hosts/mac"
 const DARWIN_PATTERN = '(/Users/|homeDirectory|home\.username|hostName|HostName|computerName|\bprimaryUser\s*=)'
 const BASHISMS = [
     [pattern, message];
@@ -235,6 +235,7 @@ def main [] {
         (check-fish ($root | path join chezmoi/dot_config/private_fish))
         (check-justfile ($root | path join justfile))
         (check-darwin ($root | path join nix/modules/darwin))
+        (check-darwin ($root | path join nix/hosts/mac))
         (check-emails $root ($tracked | where {|file| $file != 'flake.lock' }))
     ]
     | flatten
