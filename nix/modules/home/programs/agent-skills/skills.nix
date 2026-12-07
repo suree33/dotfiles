@@ -7,7 +7,6 @@ in
   ask-codex.source = "${local}/ask-codex";
   cognitive-rhythm-writing.source = "${local}/external/cognitive-rhythm-writing";
   japanese-tech-writing.source = "${local}/external/japanese-tech-writing";
-  knowledge.source = "${local}/knowledge";
 
   contextual-commit.source = "${inputs.contextual-commits}/skills/contextual-commit";
   recall.source = "${inputs.contextual-commits}/skills/recall";
