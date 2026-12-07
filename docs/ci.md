@@ -15,6 +15,7 @@
 | `.github/workflows/auto-rebase.yaml` | Rebase update PRs | main への push、手動 | 開いている更新 PR の rebase |
 | `.github/workflows/dependabot-auto-merge.yaml` | Dependabot auto-merge | PR | Dependabot の PR に auto-merge を設定 |
 | `.github/workflows/hestia-gc.yaml` | Hestia cache GC | 定期実行、手動 | 共有キャッシュの GC |
+| `.github/workflows/sync-external-skills.yaml` | Sync external skills | 定期実行、手動、ワークフローか同期スクリプトの変更 PR | `skills/external/` を元の gist に合わせる PR |
 
 `_` で始まるファイルは reusable workflow である。`workflow_call` だけで動き、直接の trigger を持たない。
 更新系の workflow は、自分の変更 PR では検出と更新案の作成までを行い、PR は作らない。
@@ -30,6 +31,7 @@ JST に換算した時刻も示す。
 | `update-flake-frequent.yaml` | `17 */3 * * *` | `Asia/Tokyo` | 3 時間ごとの 17 分（00:17、03:17、…） |
 | `update-packages.yaml` | `30 6 * * 1` | `Asia/Tokyo` | 毎週月曜 06:30 JST |
 | `hestia-gc.yaml` | `41 4 * * *` | なし（UTC） | 毎日 04:41 UTC（13:41 JST） |
+| `sync-external-skills.yaml` | `17 3 * * *` | なし（UTC） | 毎日 03:17 UTC（12:17 JST） |
 
 GitHub Actions の schedule は指定した時刻より遅れて動くことがある。
 
@@ -45,7 +47,7 @@ check は成功させる。必須チェックが来ないまま auto-merge が�
 
 - 更新の検出は flake の入力から行う。`follows` の入力は参照先の更新に任せるので対象外にする。
 - stable は 3 日より古いコミットまで上げる。frequent は待たずに最新まで上げる。
-- 更新は input ごとに分ける。frequent で扱うのは `llm-agents` と `agent-skills` の 2 つで、残りは stable で扱う。
+- 更新は input ごとに分ける。frequent で扱うのは `llm-agents` と `rex` の 2 つで、残りは stable で扱う。
 - 更新がある input ごとに、タイトル、本文、差分の 3 つを更新案として作る。
 - publish は main のときだけ動く。更新案ごとに GitHub App の名前で PR を 1 本作り、squash の auto-merge を有効にする。
 - PR の作者を App にするのは、`GITHUB_TOKEN` で作った PR では CI が動かず、必須チェックを待つ auto-merge が進まないためである。

@@ -2,7 +2,7 @@
 
 use flake-inputs.nu [root-input locked-version]
 
-const FREQUENT_INPUTS = [llm-agents agent-skills rex]
+const FREQUENT_INPUTS = [llm-agents rex]
 
 def matrix-entry [name: string, node: record]: nothing -> record {
     {
