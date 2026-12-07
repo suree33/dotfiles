@@ -1,9 +1,12 @@
 {
+  lib,
   pkgs,
   inputs,
   ...
 }:
 let
+  # flake.nix の nixConfig と同じ値を、flake 外の nix コマンド向けに nix.conf へ書く
+  inherit ((import ../../../flake.nix)) nixConfig;
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -91,10 +94,9 @@ in
     ];
 
     file = {
-      ".config/nix/nix.conf".text = ''
-        extra-substituters = https://cache.numtide.com https://nix-community.cachix.org https://devenv.cachix.org https://nix-darwin.cachix.org
-        extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw= nix-darwin.cachix.org-1:LxMyKzQk7Uqkc1Pfq5uhm9GSn07xkERpy+7cpwc006A=
-      '';
+      ".config/nix/nix.conf".text = lib.concatStrings (
+        lib.mapAttrsToList (name: value: "${name} = ${toString value}\n") nixConfig
+      );
     };
   };
 
