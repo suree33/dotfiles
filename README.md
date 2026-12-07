@@ -22,5 +22,5 @@ macOS では `darwinModules.mac` を import する flake を別に用意し、`d
 
 ## git hook
 
-クローンしたら、リポジトリで `hk install` を 1 回実行する。CI と同じ検査が commit と push の前に走る。
+クローンしたら、リポジトリで `hk install` を 1 回実行する。CI の検査のうち Build 以外が commit と push の前に走る。
 詳細は [docs/ci.md](docs/ci.md#ローカルの-git-hook) にある。

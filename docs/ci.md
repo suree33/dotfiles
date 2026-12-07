@@ -78,7 +78,7 @@ check は成功させる。必須チェックが来ないまま auto-merge が�
 
 ## ローカルの git hook
 
-[hk](https://hk.jdx.dev) で、PR の CI と同じ検査を git hook から実行する。設定はリポジトリ直下の `hk.pkl` にある。
+[hk](https://hk.jdx.dev) で、PR の CI の検査のうち Build 以外を git hook から実行する。設定はリポジトリ直下の `hk.pkl` にある。
 push する前に、手元で検査を終えておくためである。
 
 | CI のジョブ / ステップ | hk のステップ | hook |
@@ -124,7 +124,7 @@ hk は hook を git config（`hook.hk-<event>.command`）に登録するので�
 
 ## ローカルと CI の違い
 
-- `just ci` は書式を直す `fmt` と `lint` だけを実行する。CI と同じ検査は `hk check --all` で実行する。
+- `just ci` は書式を直す `fmt` と `lint` だけを実行する。CI の検査のうち Build 以外は `hk check --all` で実行する。
 - `just test` は CI の Lint が実行するスクリプトのテストを実行する。
 - hook と `hk check --all` は Build を実行しない。Build は CI だけで行う。
 - CI の Gitleaks は `nix run nixpkgs#gitleaks` で、`flake.lock` に固定されない nixpkgs の gitleaks を使う。
