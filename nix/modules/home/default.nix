@@ -8,11 +8,11 @@ in
     ./programs/agent-skills
     ./programs/claude-code
     ./programs/codex
-    ./programs/cspell
-    ./programs/evlat
-    ./programs/ghostty
-    ./programs/git
-    ./programs/onepassword
+    ./programs/cspell.nix
+    ./programs/evlat.nix
+    ./programs/ghostty.nix
+    ./programs/git.nix
+    ./programs/onepassword.nix
     ./programs/threadbear-spotify
   ];
 
