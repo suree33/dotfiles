@@ -69,7 +69,6 @@ in
         default_mode_request_user_input = true;
         prevent_idle_sleep = true;
         network_proxy = true;
-        plugin_hooks = true;
       };
 
       feedback.enabled = false;
