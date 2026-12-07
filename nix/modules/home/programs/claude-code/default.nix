@@ -27,11 +27,6 @@ _:
       };
 
       advisorModel = "fable";
-      modelSettings = {
-        claude-fable-5-1 = {
-          effortLevel = "high";
-        };
-      };
 
       permissions = {
         defaultMode = "auto";
@@ -43,7 +38,6 @@ _:
           "Bash(gh pr list:*)"
           "Bash(gh pr view:*)"
           "Bash(codex:*)"
-          "Bash(coderabbit review:*)"
           "Bash(obsidian-cli:*)"
         ];
         deny = [
@@ -151,7 +145,6 @@ _:
       idleCompaction = false;
       cleanupPeriodDays = 365;
       promptSuggestionEnabled = false;
-      showClearContextOnPlanAccept = true;
       skipWorkflowUsageWarning = true;
     };
   };
