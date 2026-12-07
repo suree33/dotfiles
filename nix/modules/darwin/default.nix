@@ -1,7 +1,7 @@
 {
   imports = [
-    ./defaults.nix
-    ./homebrew.nix
-    ./fish.nix
+    ./defaults
+    ./homebrew
+    ./fish
   ];
 }

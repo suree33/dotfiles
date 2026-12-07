@@ -5,7 +5,6 @@ in
 {
   imports = [
     ./nix.nix
-    ./onepassword.nix
     ./programs/agent-skills
     ./programs/claude-code
     ./programs/codex
@@ -13,6 +12,7 @@ in
     ./programs/evlat
     ./programs/ghostty
     ./programs/git
+    ./programs/onepassword
     ./programs/threadbear-spotify
   ];
 

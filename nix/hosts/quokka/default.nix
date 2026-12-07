@@ -11,9 +11,9 @@ in
   imports = [
     ../../modules/home
     inputs.rex.homeManagerModules.default
-    ./firecrawl-local.nix
-    ./den.nix
-    ./rclone-dropbox.nix
+    ./firecrawl-local
+    ./den
+    ./rclone-dropbox
   ];
 
   home = {

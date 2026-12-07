@@ -5,8 +5,8 @@ in
 {
   imports = [
     ../../../modules/home
-    ./colima.nix
-    ./opencode-server.nix
+    ./colima
+    ./opencode-server
   ];
 
   programs.claude-code.enable = true;
@@ -17,6 +17,6 @@ in
   home.packages = with pkgs; [
     appcleaner
     mas
-    (callPackage ./container.nix { inherit (localPkgs) container-compose; })
+    (callPackage ./container { inherit (localPkgs) container-compose; })
   ];
 }
