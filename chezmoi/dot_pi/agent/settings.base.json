@@ -1,11 +1,12 @@
 {
-  "defaultProvider": "opencode-go",
-  "defaultModel": "glm-5.3-flash",
+  "lastChangelogVersion": "1.1.0",
+  "defaultProvider": "claude-code",
+  "defaultModel": "claude-opus-5-5",
   "enabledModels": [
     "openai-codex/gpt-5.6-luna",
     "opencode-go/glm-5.3-flash"
   ],
-  "defaultThinkingLevel": "max",
+  "defaultThinkingLevel": "medium",
   "hideThinkingBlock": true,
   "terminal": {
     "showTerminalProgress": true
