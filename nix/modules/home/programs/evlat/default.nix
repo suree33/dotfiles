@@ -76,9 +76,8 @@ in
               claudeApproval
             ];
           };
-      # shortcut: claude-code モジュールの statusLine を写している。あちらを変えたらここも合わせる
-      statusLine.command = lib.mkForce (statusLineRelay "bash ~/.claude/scripts/statusline-command.sh");
     };
+    my.claudeCode.wrapStatusLine = statusLineRelay;
 
     # hooks.json は herdr や rex も書き込むので、config.toml のインライン hooks に置く
     programs.codex.settings.hooks = hooksFor "/hook/codex" [
