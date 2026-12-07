@@ -65,6 +65,7 @@ in
       gopls
       pyright
       lua-language-server
+      nil
       go
       golangci-lint
       rustup
