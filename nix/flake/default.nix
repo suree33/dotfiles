@@ -40,6 +40,8 @@
           statix
           deadnix
           actionlint
+          gitleaks
+          tirith
           shellcheck
           zip
           unzip

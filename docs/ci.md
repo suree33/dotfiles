@@ -76,12 +76,59 @@ check は成功させる。必須チェックが来ないまま auto-merge が�
 `just update-packages` は、更新やビルドに失敗するとそのパッケージの変更を HEAD に戻す。
 未コミットの変更があると失われるので、実行前にコミットか stash をする。
 
+## ローカルの git hook
+
+[hk](https://hk.jdx.dev) で、PR の CI と同じ検査を git hook から実行する。設定はリポジトリ直下の `hk.pkl` にある。
+push する前に、手元で検査を終えておくためである。
+
+| CI のジョブ / ステップ | hk のステップ | hook |
+|---|---|---|
+| Lint / Check format | `fmt` | pre-commit |
+| Lint / Lint | `lint` | pre-commit |
+| Lint / Test CI scripts | `test` | pre-commit |
+| Lint / Eval quokka | `eval-linux` | pre-commit |
+| Lint / Eval mac (nix-darwin) | `eval-darwin` | pre-commit |
+| Actionlint | `actionlint` | pre-commit |
+| Tirith | `tirith` | pre-commit |
+| Gitleaks | `gitleaks` | pre-push |
+| Build | なし | CI だけ |
+
+- 各ステップは CI と同じコマンドを実行する。`nix eval` 以外は `nix develop -c` から実行し、ツールの版を `flake.lock` に合わせる。
+  `NIX_CONFIG` も CI と同じく `accept-flake-config = true` にする。
+- ステップは変更したファイルに絞らず、CI と同じくリポジトリ全体を検査する。
+- pre-commit はステージしていない変更と未追跡のファイルを退避し、インデックスの内容を検査する。
+  退避先は hk の `refs/hk/stash/` で、`git stash` のスタックは使わない。
+- `gitleaks git` はコミット済みの履歴を検査するので、pre-commit ではなく pre-push で実行する。
+- Build は x86_64-linux の Home Manager 設定を `nix build` する。Linux のビルダーがない macOS では実行できないので、
+  CI だけで行う。設定の評価は `eval-linux` で確かめる。
+- `test` だけは、hook が渡す `GIT_DIR` と `GIT_INDEX_FILE` を外してから実行する。残すと、テストが一時リポジトリに向けた `git` が
+  このリポジトリを書き換える。
+- `git rebase` と `git pull --rebase` は pre-commit を実行しない。rebase したあとの内容は `hk check --all` で確かめる。
+- pre-push は名前の付いた remote への push を前提にする。パスや URL を直接指定した push では、hk が比較元の ref を解決できずに失敗する。
+- `hk check --all` は表のステップのうち Build 以外をすべて実行する。
+
+### 導入
+
+hk は Home Manager の設定で入る。クローンごとに 1 回、リポジトリで `hk install` を実行する。
+hk は hook を git config（`hook.hk-<event>.command`）に登録するので、同じクローンのすべての worktree で hook が動く。
+`.git/hooks/` には書かないので、グローバルの `core.hooksPath` で設定した hook と hk の hook の両方が動く。どちらも Git 2.54 以降の動作である。
+
+### 飛ばす
+
+- `HK=0 git commit` で hook 全体を飛ばす。
+- `HK_SKIP_STEPS=<step> git commit` で指定したステップだけを飛ばす。複数のときはカンマで区切る。
+
+### hk の更新
+
+`hk.pkl` の `amends` の URL は hk の版を含む。hk を上げたら、URL の版も合わせて上げる。
+
 ## ローカルと CI の違い
 
-- `just ci` は `fmt` と `lint` だけを実行する。CI の Lint は `fmt-check`、`lint`、スクリプトのテスト、
-  Nix の評価も実行する。
+- `just ci` は書式を直す `fmt` と `lint` だけを実行する。CI と同じ検査は `hk check --all` で実行する。
 - `just test` は CI の Lint が実行するスクリプトのテストを実行する。
-- actionlint、Build、Tirith、Gitleaks は `just ci` に含まれない。
+- hook と `hk check --all` は Build を実行しない。Build は CI だけで行う。
+- CI の Gitleaks は `nix run nixpkgs#gitleaks` で、`flake.lock` に固定されない nixpkgs の gitleaks を使う。
+  hk は devShell の gitleaks を使うので、版が CI と異なることがある。
 
 ## GitHub App
 
