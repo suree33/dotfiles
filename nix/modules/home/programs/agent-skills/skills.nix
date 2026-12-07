@@ -1,6 +1,7 @@
 { inputs }:
 let
-  local = "${inputs.self}/skills";
+  # self 全体を展開すると、リポジトリのどの変更でも全スキルの store path が変わる
+  local = ../../../../../skills;
 in
 {
   ask-claude.source = "${local}/ask-claude";
