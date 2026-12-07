@@ -43,7 +43,6 @@ in
   };
 
   # Evlat は Sparkle で自分を更新するが、copyApps が `dot switch` のたびに nix の版へ戻すため止める。
-  # 更新は update-packages ワークフローの PR で受け取る
   targets.darwin.defaults."dev.kalaomer.evlat" = {
     SUEnableAutomaticChecks = false;
     SUAutomaticallyUpdate = false;
