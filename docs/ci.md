@@ -31,7 +31,7 @@ JST に換算した時刻も示す。
 | `update-flake-frequent.yaml` | `17 */3 * * *` | `Asia/Tokyo` | 3 時間ごとの 17 分（00:17、03:17、…） |
 | `update-packages.yaml` | `30 6 * * 1` | `Asia/Tokyo` | 毎週月曜 06:30 JST |
 | `hestia-gc.yaml` | `41 4 * * *` | なし（UTC） | 毎日 04:41 UTC（13:41 JST） |
-| `sync-external-skills.yaml` | `17 3 * * *` | なし（UTC） | 毎日 03:17 UTC（12:17 JST） |
+| `sync-external-skills.yaml` | `18 3 * * *` | なし（UTC） | 毎日 03:18 UTC（12:18 JST） |
 
 GitHub Actions の schedule は指定した時刻より遅れて動くことがある。
 
