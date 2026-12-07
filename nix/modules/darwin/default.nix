@@ -28,6 +28,7 @@ in
   imports = [
     ../home
     ../home/programs/claude-code
+    ../home/programs/evlat
     ../home/programs/ghostty
   ];
 
@@ -38,14 +39,7 @@ in
       appcleaner
       mas
       containerWithCompose
-      localPkgs.evlat
     ];
-  };
-
-  # Evlat は Sparkle で自分を更新するが、copyApps が `dot switch` のたびに nix の版へ戻すため止める。
-  targets.darwin.defaults."dev.kalaomer.evlat" = {
-    SUEnableAutomaticChecks = false;
-    SUAutomaticallyUpdate = false;
   };
 
   launchd.agents.opencode-server-for-hex = {
