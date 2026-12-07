@@ -54,6 +54,8 @@ in
       localPkgs.firecrawl-local
 
       llmAgents.dsh
+
+      ghostty.terminfo
     ];
   };
 
