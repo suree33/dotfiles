@@ -1,15 +1,20 @@
-_:
+{ config, lib, ... }:
 
 {
-  home.file = {
+  options.my.claudeCode.wrapStatusLine = lib.mkOption {
+    type = lib.types.functionTo lib.types.str;
+    default = command: command;
+    description = "statusLine のコマンドを包む関数。別のツールに入力を渡すときに使う。";
+  };
+
+  config.home.file = lib.mkIf config.programs.claude-code.enable {
     ".claude/.markdownlint.json".source = ./markdownlint.json;
     ".claude/scripts/statusline-command.sh".source = ./scripts/statusline-command.sh;
     ".claude/rules/pstack-models.md".source = ./pstack-models.md;
     ".claude/rules/claude-code-settings.md".source = ./claude-code-settings.md;
   };
 
-  programs.claude-code = {
-    enable = true;
+  config.programs.claude-code = {
     package = null;
     context = ./CLAUDE.md;
     hooks."filter-test-output.sh" = ./hooks/filter-test-output.sh;
@@ -22,7 +27,7 @@ _:
       tui = "fullscreen";
       outputStyle = "Concise";
       statusLine = {
-        command = "bash ~/.claude/scripts/statusline-command.sh";
+        command = config.my.claudeCode.wrapStatusLine "bash ~/.claude/scripts/statusline-command.sh";
         type = "command";
       };
 

@@ -1,19 +1,19 @@
-{
-  pkgs,
-  inputs,
-  ...
-}:
+{ pkgs, inputs, ... }:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   imports = [
+    ./nix
     ./programs/agent-skills
+    ./programs/claude-code
     ./programs/codex
-    ./programs/cspell
-    ./programs/git
+    ./programs/cspell.nix
+    ./programs/evlat.nix
+    ./programs/ghostty.nix
+    ./programs/git.nix
+    ./programs/onepassword.nix
     ./programs/threadbear-spotify
-    inputs.op-shell-plugins.hmModules.default
   ];
 
   home = {
@@ -89,21 +89,7 @@ in
 
       _1password-cli
     ];
-
-    file = {
-      ".config/nix/nix.conf".text = ''
-        extra-substituters = https://cache.numtide.com https://nix-community.cachix.org https://devenv.cachix.org https://nix-darwin.cachix.org
-        extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw= nix-darwin.cachix.org-1:LxMyKzQk7Uqkc1Pfq5uhm9GSn07xkERpy+7cpwc006A=
-      '';
-    };
   };
 
-  programs = {
-    home-manager.enable = true;
-
-    _1password-shell-plugins = {
-      enable = true;
-      plugins = with pkgs; [ gh ];
-    };
-  };
+  programs.home-manager.enable = true;
 }

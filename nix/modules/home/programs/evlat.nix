@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -42,49 +43,52 @@ let
     + "'${original}'";
 in
 {
-  home.packages = [ evlat ];
+  options.my.evlat.enable = lib.mkEnableOption "Evlat と、Claude Code・Codex からのフック";
 
-  # Evlat は Sparkle で自分を更新するが、copyApps が `dot switch` のたびに nix の版へ戻すため止める。
-  targets.darwin.defaults."dev.kalaomer.evlat" = {
-    SUEnableAutomaticChecks = false;
-    SUAutomaticallyUpdate = false;
+  config = lib.mkIf config.my.evlat.enable {
+    home.packages = [ evlat ];
+
+    # Evlat は Sparkle で自分を更新するが、copyApps が `dot switch` のたびに nix の版へ戻すため止める。
+    targets.darwin.defaults."dev.kalaomer.evlat" = {
+      SUEnableAutomaticChecks = false;
+      SUAutomaticallyUpdate = false;
+    };
+
+    programs.claude-code.settings = {
+      hooks =
+        lib.recursiveUpdate
+          (hooksFor "/hook" [
+            "SessionStart"
+            "SessionEnd"
+            "UserPromptSubmit"
+            "PreToolUse"
+            "PostToolUse"
+            "PostToolUseFailure"
+            "PermissionRequest"
+            "PermissionDenied"
+            "Notification"
+            "Stop"
+            "StopFailure"
+          ])
+          {
+            PermissionRequest = [
+              (hookGroup "/hook")
+              claudeApproval
+            ];
+          };
+    };
+    my.claudeCode.wrapStatusLine = statusLineRelay;
+
+    # hooks.json は herdr や rex も書き込むので、config.toml のインライン hooks に置く
+    programs.codex.settings.hooks = hooksFor "/hook/codex" [
+      "SessionStart"
+      "SessionEnd"
+      "UserPromptSubmit"
+      "PreToolUse"
+      "PostToolUse"
+      "PermissionRequest"
+      "Stop"
+      "Interrupt"
+    ];
   };
-
-  programs.claude-code.settings = {
-    hooks =
-      lib.recursiveUpdate
-        (hooksFor "/hook" [
-          "SessionStart"
-          "SessionEnd"
-          "UserPromptSubmit"
-          "PreToolUse"
-          "PostToolUse"
-          "PostToolUseFailure"
-          "PermissionRequest"
-          "PermissionDenied"
-          "Notification"
-          "Stop"
-          "StopFailure"
-        ])
-        {
-          PermissionRequest = [
-            (hookGroup "/hook")
-            claudeApproval
-          ];
-        };
-    # shortcut: claude-code モジュールの statusLine を写している。あちらを変えたらここも合わせる
-    statusLine.command = lib.mkForce (statusLineRelay "bash ~/.claude/scripts/statusline-command.sh");
-  };
-
-  # hooks.json は herdr や rex も書き込むので、config.toml のインライン hooks に置く
-  programs.codex.settings.hooks = hooksFor "/hook/codex" [
-    "SessionStart"
-    "SessionEnd"
-    "UserPromptSubmit"
-    "PreToolUse"
-    "PostToolUse"
-    "PermissionRequest"
-    "Stop"
-    "Interrupt"
-  ];
 }
