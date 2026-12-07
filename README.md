@@ -69,7 +69,7 @@ chezmoi の初期化と反映は、「セットアップ」と同じ手順で行
 
 ## 構成
 
-- `nix/`: flake の出力（`nix/flake/`）、ホストごとの構成（`nix/hosts/`）、ホストをまたいで使うモジュール（`nix/modules/`。
+- `nix/`: flake の出力（`nix/flake/`）、ホストごとの構成（`nix/hosts/`。`mac/` は `darwinModules.mac` として公開する Mac 共通の土台）、ホストをまたいで使うモジュール（`nix/modules/`。
   nix-darwin は `darwin/`、Home Manager は `home/`）、自作パッケージ（`nix/packages/`）。
 - `chezmoi/`: chezmoi のソース状態。fish、zsh、zed などの設定ファイル。
 - `skills/`: 自作の Agent Skills と、外部から再配布するスキル（`skills/external/`）。[skills/README.md](skills/README.md) を見る。

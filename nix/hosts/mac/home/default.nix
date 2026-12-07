@@ -4,7 +4,7 @@ let
 in
 {
   imports = [
-    ../../modules/home
+    ../../../modules/home
     ./colima.nix
     ./opencode-server.nix
   ];

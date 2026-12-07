@@ -18,7 +18,7 @@ let
         useGlobalPkgs = true;
         backupFileExtension = "hm-backup";
         extraSpecialArgs = { inherit inputs; };
-        users.${user}.imports = [ ../hosts/mac/home.nix ];
+        users.${user}.imports = [ ../hosts/mac/home ];
       };
     };
 in
