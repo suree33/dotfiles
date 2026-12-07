@@ -5,13 +5,13 @@ in
 {
   imports = [
     ../../modules/home
-    ../../modules/home/programs/claude-code
-    ../../modules/home/programs/evlat
-    ../../modules/home/programs/ghostty
     ./colima.nix
     ./opencode-server.nix
   ];
 
+  programs.claude-code.enable = true;
+  programs.ghostty.enable = true;
+  my.evlat.enable = true;
   my.agentSkills.yomiyasu.claude = false;
 
   home.packages = with pkgs; [

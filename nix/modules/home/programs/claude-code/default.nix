@@ -1,7 +1,7 @@
-_:
+{ config, lib, ... }:
 
 {
-  home.file = {
+  home.file = lib.mkIf config.programs.claude-code.enable {
     ".claude/.markdownlint.json".source = ./markdownlint.json;
     ".claude/scripts/statusline-command.sh".source = ./scripts/statusline-command.sh;
     ".claude/rules/pstack-models.md".source = ./pstack-models.md;
@@ -9,7 +9,6 @@ _:
   };
 
   programs.claude-code = {
-    enable = true;
     package = null;
     context = ./CLAUDE.md;
     hooks."filter-test-output.sh" = ./hooks/filter-test-output.sh;

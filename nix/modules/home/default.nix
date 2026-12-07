@@ -7,8 +7,11 @@ in
     ./nix.nix
     ./onepassword.nix
     ./programs/agent-skills
+    ./programs/claude-code
     ./programs/codex
     ./programs/cspell
+    ./programs/evlat
+    ./programs/ghostty
     ./programs/git
     ./programs/threadbear-spotify
   ];
