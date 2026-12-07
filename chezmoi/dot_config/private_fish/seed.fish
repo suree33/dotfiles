@@ -1,1 +1,0 @@
-export SEED=1
