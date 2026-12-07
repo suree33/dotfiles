@@ -1,10 +1,10 @@
+{ pkgs, ... }:
 {
-  # Ghostty.app は Nix の外で入れて自動更新させるため、パッケージは入れず設定だけ管理する
   programs.ghostty = {
     enable = true;
-    package = null;
+    package = pkgs.ghostty-bin;
     settings = {
-      auto-update-channel = "stable";
+      auto-update = "off";
 
       font-family = [
         "0xProto Nerd Font"
