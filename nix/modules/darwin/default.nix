@@ -28,6 +28,7 @@ in
   imports = [
     ../home
     ../home/programs/claude-code
+    ../home/programs/evlat
     ../home/programs/ghostty
   ];
 
