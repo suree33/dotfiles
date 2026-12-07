@@ -1,8 +1,6 @@
 #!/bin/bash
 input=$(cat)
 
-echo "$input" | ~/.claude/runcat-statusline.py >/dev/null 2>&1
-
 rl=$(echo "$input" | jq -c '.rate_limits // empty')
 if [ -n "$rl" ]; then
   mkdir -p ~/.claude/state && echo "$rl" > ~/.claude/state/rate-limits.json.tmp && mv ~/.claude/state/rate-limits.json.tmp ~/.claude/state/rate-limits.json
