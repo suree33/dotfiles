@@ -98,7 +98,7 @@ push する前に、手元で検査を終えておくためである。
 - ステップは変更したファイルに絞らず、CI と同じくリポジトリ全体を検査する。
 - pre-commit はステージしていない変更と未追跡のファイルを退避し、インデックスの内容を検査する。
   退避先は hk の `refs/hk/stash/` で、`git stash` のスタックは使わない。
-- `gitleaks git` はコミット済みの履歴を検査するので、pre-commit ではなく pre-push で実行する。
+- CI と同じ引数の `gitleaks git` はコミット済みの履歴を検査するので、pre-commit ではなく pre-push で実行する。
 - Build は x86_64-linux の Home Manager 設定を `nix build` する。Linux のビルダーがない macOS では実行できないので、
   CI だけで行う。設定の評価は `eval-linux` で確かめる。
 - `test` だけは、hook が渡す `GIT_DIR` と `GIT_INDEX_FILE` を外してから実行する。残すと、テストが一時リポジトリに向けた `git` が

@@ -1,13 +1,10 @@
-// hk 2.14.0 は "hk:/Config.pkl" を解決できないので、版を含む URL を使う。hk を上げたら URL の版も上げる
 amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
 
 env { ["NIX_CONFIG"] = "accept-flake-config = true" }
 
-// PR で走る CI と同じコマンドを並べる。glob を付けず、CI と同じくリポジトリ全体を見る
 local pr_checks = new Mapping<String, Step> {
   ["fmt"] { check = "nix develop -c just fmt-check" }
   ["lint"] { check = "nix develop -c just lint" }
-  // hook は GIT_DIR と GIT_INDEX_FILE を渡す。残すと、テストが一時リポジトリに向けた git がこのリポジトリを書き換える
   ["test"] { check = "unset $(git rev-parse --local-env-vars); nix develop -c just test" }
   ["eval-linux"] { check = "nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath" }
   ["eval-darwin"] { check = "nix eval --raw .#darwinConfigurations.ci-mac.system.drvPath" }
@@ -15,14 +12,12 @@ local pr_checks = new Mapping<String, Step> {
   ["tirith"] { check = "nix develop -c tirith scan . --exclude '.git/**' --exclude '*.pdf' --ci --fail-on critical" }
 }
 
-// gitleaks git はコミット済みの履歴だけを見て、作る前のコミットは検査できないので pre-commit には置かない
-local gitleaks = new Mapping<String, Step> {
+local history_checks = new Mapping<String, Step> {
   ["gitleaks"] { check = "nix develop -c gitleaks git --redact --verbose ." }
 }
 
 hooks {
-  // stash しないと、ステップがインデックスではなく作業ツリーを見る
   ["pre-commit"] { stash = "git"; steps = pr_checks }
-  ["pre-push"] { steps = gitleaks }
-  ["check"] { steps { ...pr_checks; ...gitleaks } }
+  ["pre-push"] { steps = history_checks }
+  ["check"] { steps { ...pr_checks; ...history_checks } }
 }
