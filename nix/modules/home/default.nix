@@ -16,7 +16,6 @@ in
     ./programs/git.nix
     ./programs/herdr
     ./programs/lazygit.nix
-    ./programs/onepassword.nix
     ./programs/pi
     ./programs/starship
     ./programs/threadbear-spotify
