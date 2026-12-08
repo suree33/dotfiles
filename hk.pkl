@@ -1,0 +1,23 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+env { ["NIX_CONFIG"] = "accept-flake-config = true" }
+
+local pr_checks = new Mapping<String, Step> {
+  ["fmt"] { check = "nix develop -c just fmt-check" }
+  ["lint"] { check = "nix develop -c just lint" }
+  ["test"] { check = "unset $(git rev-parse --local-env-vars); nix develop -c just test" }
+  ["eval-linux"] { check = "nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath" }
+  ["eval-darwin"] { check = "nix eval --raw .#darwinConfigurations.ci-mac.system.drvPath" }
+  ["actionlint"] { check = "nix develop -c actionlint -color" }
+  ["tirith"] { check = "nix develop -c tirith scan . --exclude '.git/**' --exclude '*.pdf' --ci --fail-on critical" }
+}
+
+local history_checks = new Mapping<String, Step> {
+  ["gitleaks"] { check = "nix develop -c gitleaks git --redact --verbose ." }
+}
+
+hooks {
+  ["pre-commit"] { stash = "git"; steps = pr_checks }
+  ["pre-push"] { steps = history_checks }
+  ["check"] { steps { ...pr_checks; ...history_checks } }
+}

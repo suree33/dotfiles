@@ -16,6 +16,7 @@ cd ~/dotfiles
 nix develop -c just switch
 chezmoi init --source ~/dotfiles/chezmoi
 chezmoi apply
+hk install
 ```
 
 macOS では `darwinModules.mac` を import する flake を別に用意し、`darwin-rebuild switch` で適用する。

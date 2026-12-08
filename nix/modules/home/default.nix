@@ -24,6 +24,7 @@ in
       deadnix
       nixfmt
       just
+      hk
 
       chezmoi
 

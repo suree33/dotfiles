@@ -76,12 +76,24 @@ check は成功させる。必須チェックが来ないまま auto-merge が�
 `just update-packages` は、更新やビルドに失敗するとそのパッケージの変更を HEAD に戻す。
 未コミットの変更があると失われるので、実行前にコミットか stash をする。
 
+## ローカルの git hook
+
+[hk](https://hk.jdx.dev) で、PR の CI の検査のうち Build 以外を git hook から実行する。設定はリポジトリ直下の `hk.pkl` にある。
+
+- pre-commit はステージしていない変更と未追跡のファイルを退避し、インデックスの内容を検査する。
+  退避先は hk の `refs/hk/stash/` で、`git stash` のスタックは使わない。
+- `git rebase` と `git pull --rebase` は pre-commit を実行しない。rebase したあとの内容は `hk check --all` で確かめる。
+
+### 導入
+
+hk は Home Manager の設定で入る。クローンごとに 1 回、リポジトリで `hk install` を実行する。
+hk は hook を git config（`hook.hk-<event>.command`）に登録するので、同じクローンのすべての worktree で hook が動く。
+`.git/hooks/` には書かないので、グローバルの `core.hooksPath` で設定した hook と hk の hook の両方が動く。どちらも Git 2.54 以降の動作である。
+
 ## ローカルと CI の違い
 
-- `just ci` は `fmt` と `lint` だけを実行する。CI の Lint は `fmt-check`、`lint`、スクリプトのテスト、
-  Nix の評価も実行する。
+- `just ci` は `fmt` と `lint` だけを実行する。CI の検査のうち Build 以外は `hk check --all` で実行する。
 - `just test` は CI の Lint が実行するスクリプトのテストを実行する。
-- actionlint、Build、Tirith、Gitleaks は `just ci` に含まれない。
 
 ## GitHub App
 
