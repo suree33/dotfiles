@@ -4,7 +4,7 @@
 [![CI: Nix build](https://github.com/suree33/dotfiles/actions/workflows/nix-build.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/nix-build.yaml)
 [![Gitleaks](https://github.com/suree33/dotfiles/actions/workflows/gitleaks.yaml/badge.svg?branch=main)](https://github.com/suree33/dotfiles/actions/workflows/gitleaks.yaml)
 
-Nix（Home Manager、nix-darwin）と chezmoi で管理する個人用の dotfiles。
+Nix（Home Manager、nix-darwin）で管理する個人用の dotfiles。
 
 ## セットアップ
 
@@ -14,8 +14,6 @@ Linux では次のコマンドで適用する。
 git clone https://github.com/suree33/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 nix develop -c just switch
-chezmoi init --source ~/dotfiles/chezmoi
-chezmoi apply
 hk install
 ```
 

@@ -147,7 +147,7 @@ def code-spans [text: string]: nothing -> list<string> {
 
 def is-path-token [token: string]: nothing -> bool {
     let placeholder = ['<' '{' '*' '$'] | any {|char| $token | str contains $char }
-    let repo_path = ($token in ['flake.nix' 'justfile']) or (['nix/' 'scripts/' 'chezmoi/' '.github/' 'docs/'] | any {|prefix| $token | str starts-with $prefix })
+    let repo_path = ($token in ['flake.nix' 'justfile']) or (['nix/' 'scripts/' '.github/' 'docs/'] | any {|prefix| $token | str starts-with $prefix })
     $repo_path and not $placeholder
 }
 
@@ -232,7 +232,7 @@ def main [] {
     let tracked = ^git -C $root ls-files | lines
     let violations = [
         (check-docs $root ($tracked | where {|file| $file ends-with '.md' }))
-        (check-fish ($root | path join chezmoi/dot_config/private_fish))
+        (check-fish ($root | path join nix/modules/home/dotfiles/config/fish))
         (check-justfile ($root | path join justfile))
         (check-darwin ($root | path join nix/modules/darwin))
         (check-darwin ($root | path join nix/hosts/mac))

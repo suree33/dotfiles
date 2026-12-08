@@ -4,6 +4,7 @@ let
 in
 {
   imports = [
+    ./dotfiles
     ./nix
     ./programs/agent-skills
     ./programs/claude-code
@@ -25,8 +26,6 @@ in
       nixfmt
       just
       hk
-
-      chezmoi
 
       gh
       ghq
