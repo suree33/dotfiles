@@ -20,7 +20,3 @@ hk install
 ```
 
 macOS では `darwinModules.mac` を import する flake を別に用意し、`darwin-rebuild switch` で適用する。
-適用したあと、このリポジトリで `hk install` を実行する。
-
-`hk install` は git hook を登録する。CI の検査のうち Build 以外が commit と push の前に走る。
-詳細は [docs/ci.md](docs/ci.md#ローカルの-git-hook) にある。
