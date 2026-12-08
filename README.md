@@ -16,11 +16,11 @@ cd ~/dotfiles
 nix develop -c just switch
 chezmoi init --source ~/dotfiles/chezmoi
 chezmoi apply
+hk install
 ```
 
 macOS では `darwinModules.mac` を import する flake を別に用意し、`darwin-rebuild switch` で適用する。
+適用したあと、このリポジトリで `hk install` を実行する。
 
-## git hook
-
-クローンしたら、リポジトリで `hk install` を 1 回実行する。CI の検査のうち Build 以外が commit と push の前に走る。
+`hk install` は git hook を登録する。CI の検査のうち Build 以外が commit と push の前に走る。
 詳細は [docs/ci.md](docs/ci.md#ローカルの-git-hook) にある。
