@@ -1,85 +1,33 @@
 # CI と自動更新
 
-## ワークフロー
+ワークフローは `.github/workflows/` にある。きっかけと時刻は各ファイルに書いてある。
 
-| ファイル | 名前 | きっかけ | 内容 |
-|---|---|---|---|
-| `.github/workflows/ci.yaml` | CI | PR、main への push（`chezmoi/**` を除く） | 書式、lint、スクリプトのテスト、Nix の評価、actionlint |
-| `.github/workflows/nix-build.yaml` | CI: Nix build | PR、main への push、手動 | Tirith と Build |
-| `.github/workflows/gitleaks.yaml` | Gitleaks | PR、main への push | 秘密情報のスキャン |
-| `.github/workflows/update-flake.yaml` | Update flake inputs (stable) | 定期実行、手動、ワークフローか CI スクリプトの変更 PR | flake input の更新 PR |
-| `.github/workflows/update-flake-frequent.yaml` | Update flake inputs (frequent) | 定期実行、手動、ワークフローか CI スクリプトの変更 PR | 待たない flake input の更新 PR |
-| `.github/workflows/update-packages.yaml` | Update packages | 定期実行、手動、ワークフローか CI スクリプトの変更 PR | 自作パッケージの更新 PR |
-| `.github/workflows/_update-flake.yaml` | Update flake inputs | `workflow_call` だけ | 更新の検出と更新案の作成 |
-| `.github/workflows/_publish-updates.yaml` | Publish updates | `workflow_call` だけ | 更新案から PR を作る |
-| `.github/workflows/auto-rebase.yaml` | Rebase update PRs | main への push、手動 | 開いている更新 PR の rebase |
-| `.github/workflows/dependabot-auto-merge.yaml` | Dependabot auto-merge | PR | Dependabot の PR に auto-merge を設定 |
-| `.github/workflows/hestia-gc.yaml` | Hestia cache GC | 定期実行、手動 | 共有キャッシュの GC |
-| `.github/workflows/sync-external-skills.yaml` | Sync external skills | 定期実行、手動、ワークフローか同期スクリプトの変更 PR | `skills/external/` を元の gist に合わせる PR |
+## 必須チェック
 
-`_` で始まるファイルは reusable workflow である。`workflow_call` だけで動き、直接の trigger を持たない。
-更新系の workflow は、自分の変更 PR では検出と更新案の作成までを行い、PR は作らない。
+main の ruleset はリポジトリの外で設定している。必須にするのは Build、Lint、Tirith の 3 つで、Actionlint と Gitleaks は必須ではない。
+ruleset は必須チェックをジョブの `name` で照合する。ジョブ名を変えるときは ruleset も合わせて変える。
+Nix に関係しない PR でも Build のチェックを成功させる。その理由は `nix-build.yaml` の冒頭のコメントにある。
 
-## スケジュール
+## 更新 PR の流れ
 
-schedule の時刻は workflow の `cron` と `timezone` で決まる。
-JST に換算した時刻も示す。
+1. 更新を探し、更新案（タイトル、本文、差分）を artifact として保存する。flake input では、`update-flake.yaml` と `update-flake-frequent.yaml` から呼ばれる `_update-flake.yaml` がこれを行う。パッケージでは `update-packages.yaml` が行う。
+2. `_publish-updates.yaml` が更新案を受け取り、`scripts/ci/publish-updates.sh` で検査してから PR を作り、auto-merge を有効にする。main 以外で動いたときは PR を作らない。
+3. 更新 PR に限らず PR が main にマージされると、`auto-rebase.yaml` が残りの更新 PR を main に rebase する。
 
-| ワークフロー | cron | timezone | 実行時刻 |
-|---|---|---|---|
-| `update-flake.yaml` | `7 6 * * *` | `Asia/Tokyo` | 毎日 06:07 JST |
-| `update-flake-frequent.yaml` | `17 */3 * * *` | `Asia/Tokyo` | 3 時間ごとの 17 分（00:17、03:17、…） |
-| `update-packages.yaml` | `30 6 * * 1` | `Asia/Tokyo` | 毎週月曜 06:30 JST |
-| `hestia-gc.yaml` | `41 4 * * *` | なし（UTC） | 毎日 04:41 UTC（13:41 JST） |
-| `sync-external-skills.yaml` | `18 3 * * *` | なし（UTC） | 毎日 03:18 UTC（12:18 JST） |
+待たずに上げる flake input は `scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` で決まる。残りの input が待つ日数は `_update-flake.yaml` の `MIN_AGE_DAYS` で決まる。
 
-GitHub Actions の schedule は指定した時刻より遅れて動くことがある。
+## 手元で更新する場合
 
-## 必須チェックと Build の扱い
-
-main の ruleset が必須にするのは Build、Lint、Tirith の 3 つである。Actionlint と Gitleaks は走るが必須ではない。
-`nix-build.yaml` は paths で workflow を止めない。Nix に関係する変更がない PR では Build のステップだけを飛ばし、
-check は成功させる。必須チェックが来ないまま auto-merge が止まるのを防ぐためである。
-
-## 更新の流れ
-
-### flake input
-
-- 更新の検出は flake の入力から行う。`follows` の入力は参照先の更新に任せるので対象外にする。
-- stable は 3 日より古いコミットまで上げる。frequent は待たずに最新まで上げる。
-- 更新は input ごとに分ける。frequent で扱うのは `llm-agents` と `rex` の 2 つで、残りは stable で扱う。
-- 更新がある input ごとに、タイトル、本文、差分の 3 つを更新案として作る。
-- publish は main のときだけ動く。更新案ごとに GitHub App の名前で PR を 1 本作り、squash の auto-merge を有効にする。
-- PR の作者を App にするのは、`GITHUB_TOKEN` で作った PR では CI が動かず、必須チェックを待つ auto-merge が進まないためである。
-- 同じ内容で、ブランチの親が現在の main と同じ PR が既にあるときは push せず、タイトルと本文だけを更新する。
-  main が進んでいる場合は、更新が同じでも新しい main を親にして force-push する。
-- 更新案の差分は、flake input なら `flake.lock` だけ、パッケージなら `version` と `rev`、ハッシュの行だけに限る。
-  それ以外の差分、バイナリ、Issue を閉じるキーワードを含む更新案は PR にしない。
-
-### パッケージ
-
-- そのシステムで使える `nix/packages` のパッケージを列挙し、パッケージごとに更新案を作る。
-- 更新には `nix-update` を使う。バージョンが変わらなければ何もしない。
-- 新しい版のビルドに失敗したら元の版に戻し、その更新案は作らない。
-
-### auto-merge と rebase
-
-- auto-merge は必須チェック（Build、Lint、Tirith）が通ってから GitHub がマージする。
-- 更新 PR が main に入るたびに `auto-rebase.yaml` が残りの更新 PR を main に rebase する。衝突した PR は飛ばす。
-- Dependabot は Actions を毎日確認し、公開から 3 日経った版だけを上げる。同時に開く PR は 1 本まで。
-- `dependabot-auto-merge.yaml` が Dependabot の PR に auto-merge を設定する。
-
-### 手元で更新する場合
-
-`just update` と `just update-packages` は待機日数を守らない。
-通常は CI に任せ、手元で使うのは緊急時だけにする。手元で更新したときは、作業ブランチでコミットして PR にする。
-`just update-packages` は、更新やビルドに失敗するとそのパッケージの変更を HEAD に戻す。
-未コミットの変更があると失われるので、実行前にコミットか stash をする。
+通常は CI に任せ、手元での更新は緊急時だけにする。手元で更新したときは、作業ブランチでコミットして PR にする。
+`just update` は `MIN_AGE_DAYS` の日数を待たずに input を最新にする。引数がなければすべての input が対象になる。
+`just update-packages` は、更新かビルドに失敗したパッケージの `nix/packages/<名前>/` を HEAD に戻す。
+そこにある未コミットの変更は失われるので、実行前にコミットか stash をする。
 
 ## ローカルの git hook
 
-[hk](https://hk.jdx.dev) で、PR の CI の検査のうち Build 以外を git hook から実行する。設定はリポジトリ直下の `hk.pkl` にある。
+[hk](https://hk.jdx.dev) で、CI の検査のうち Build 以外を git hook から実行する。検査の中身は `hk.pkl` にある。
 
+- 手元で CI 相当の検査をするときは `hk check --all` を使う。`just ci` は書式を直して lint するだけで、CI と同じではない。
 - pre-commit はステージしていない変更と未追跡のファイルを退避し、インデックスの内容を検査する。
   退避先は hk の `refs/hk/stash/` で、`git stash` のスタックは使わない。
 - `git rebase` と `git pull --rebase` は pre-commit を実行しない。rebase したあとの内容は `hk check --all` で確かめる。
@@ -90,12 +38,9 @@ hk は Home Manager の設定で入る。クローンごとに 1 回、リポジ
 hk は hook を git config（`hook.hk-<event>.command`）に登録するので、同じクローンのすべての worktree で hook が動く。
 `.git/hooks/` には書かないので、グローバルの `core.hooksPath` で設定した hook と hk の hook の両方が動く。どちらも Git 2.54 以降の動作である。
 
-## ローカルと CI の違い
-
-- `just ci` は `fmt` と `lint` だけを実行する。CI の検査のうち Build 以外は `hk check --all` で実行する。
-- `just test` は CI の Lint が実行するスクリプトのテストを実行する。
-
 ## GitHub App
 
-更新 PR の作成と rebase は GitHub App を使う。リポジトリの secrets に `UPGRADE_APP_CLIENT_ID` と
-`UPGRADE_APP_PRIVATE_KEY` を置く。App には Contents と Pull requests の read/write だけを付ける。
+更新 PR と外部スキルの同期 PR の作成、更新 PR の rebase には、GitHub App のトークンを使う。
+`GITHUB_TOKEN` で作った PR では CI が動かず、必須チェックを待つ auto-merge が進まないためである。
+App の client ID と秘密鍵はリポジトリの secrets の `UPGRADE_APP_CLIENT_ID` と `UPGRADE_APP_PRIVATE_KEY` に置く。
+App には Contents と Pull requests の read/write だけを付ける。
