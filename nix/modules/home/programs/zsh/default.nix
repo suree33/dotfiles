@@ -36,7 +36,6 @@
         src = pkgs.zsh-z;
         file = "share/zsh-z/zsh-z.plugin.zsh";
       }
-      # 補完関数だけを fpath に足す。読み込むスクリプトは無い
       {
         name = "zsh-completions";
         src = pkgs.zsh-completions;
