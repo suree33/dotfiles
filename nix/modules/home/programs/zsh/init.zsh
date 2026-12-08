@@ -6,10 +6,6 @@ zstyle ':completion:*' menu select
 
 eval "$(fnm env --use-on-cd --shell zsh --version-file-strategy=recursive --corepack-enabled)"
 
-export GITHUB_TOKEN=$(gh auth token)
-
-export GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_TOKEN
-
 [[ -f "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"
 [[ -f "$HOME/.config/zsh/local.zsh" ]] && source "$HOME/.config/zsh/local.zsh"
 
