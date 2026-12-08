@@ -20,11 +20,10 @@ artifact_list_filter() {
 
 download_proposal() {
   local artifact_id="$1" name="$2" size="$3" file work
-  work="$(mktemp -d)"
   if [ "${size}" -gt "${artifact_size_limit}" ]; then
-    rm -rf "${work}"
     return 1
   fi
+  work="$(mktemp -d)"
   if ! gh api "${REPO}/actions/artifacts/${artifact_id}/zip" >"${work}/artifact.zip"; then
     rm -rf "${work}"
     return 1

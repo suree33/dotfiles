@@ -147,9 +147,7 @@ def rewrite_commit(command: str, trailer: str) -> str | None:
             if not argument.removeprefix("--message="):
                 return None
             has_explicit_message = True
-        elif argument.startswith("-m") and argument != "-m":
-            if not argument[2:]:
-                return None
+        elif argument.startswith("-m"):
             has_explicit_message = True
         elif argument == "--no-edit":
             no_edit_indices.add(index)
@@ -159,8 +157,7 @@ def rewrite_commit(command: str, trailer: str) -> str | None:
 
     if no_edit_indices and ("--amend" not in commit_arguments or has_explicit_message):
         return None
-    amend_without_edit = "--amend" in commit_arguments and bool(no_edit_indices)
-    if not has_explicit_message and not amend_without_edit:
+    if not has_explicit_message and not no_edit_indices:
         return None
 
     rewritten_arguments = [
