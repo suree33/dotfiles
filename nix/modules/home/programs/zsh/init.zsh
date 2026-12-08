@@ -11,13 +11,11 @@ eval "$(fnm env --use-on-cd --shell zsh --version-file-strategy=recursive --core
 
 eval "$(codex completion zsh)"
 
-# pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
 *":$PNPM_HOME:"*) ;;
 *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
-# pnpm end
 
 eval "$(git wt --init zsh)"
 

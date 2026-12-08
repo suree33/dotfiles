@@ -1,8 +1,5 @@
-# skills/external/sources.yml の gist から SKILL.md を取り、出所（license と metadata）を足して skills/external/ に置く。
-
 const ROOT = path self ../..
 const MANIFEST = path self ../../skills/external/sources.yml
-# SKILL.md は小さい。壊れた応答や巨大な応答で CI のメモリを使い切らないための上限
 const MAX_FETCH_BYTES = 1048576
 
 def fail [msg: string] {
@@ -13,8 +10,7 @@ def is-record [value: any]: nothing -> bool {
     ($value | describe) starts-with 'record'
 }
 
-# 各行は改行を含めて返す。\n だけで区切るので、CRLF の行は \r\n で終わる
-def split-lines [text: string]: nothing -> list<string> {
+def split-keeping-line-endings [text: string]: nothing -> list<string> {
     let parts = $text | split row "\n"
     let lines = $parts | drop 1 | each {|line| $line + "\n" }
     if ($parts | last) == '' { $lines } else { $lines | append ($parts | last) }
@@ -31,7 +27,7 @@ def frontmatter [text: string]: nothing -> record {
         fail 'fetched SKILL.md is HTML'
     }
 
-    let lines = split-lines $text
+    let lines = split-keeping-line-endings $text
     if ($lines | is-empty) or (bare ($lines | first)) != '---' {
         fail 'fetched SKILL.md has no frontmatter'
     }
@@ -186,8 +182,8 @@ def main [] {
                 mv --force ($staged | path join $item.target) $destination
             }
         } catch {|error|
-            # staged から消えたファイルが置き換え済みのもの
-            for item in ($changes | reverse | where {|item| not ($staged | path join $item.target | path exists) }) {
+            let replaced = $changes | where {|item| not ($staged | path join $item.target | path exists) }
+            for item in ($replaced | reverse) {
                 let destination = $ROOT | path join $item.target
                 let backup = $backups | path join $item.target
                 if ($backup | path exists) { mv --force $backup $destination } else { rm --force $destination }

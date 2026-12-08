@@ -36,7 +36,6 @@ let
     ];
   };
 
-  # 元の statusLine を包み、入力を Evlat に送ってから元のコマンドへ渡す
   statusLineRelay =
     original:
     ''sh -c 'i=$(cat; printf x); i=''${i%x}; printf %s "$i" | curl -q -s -m 2 --noproxy "*" ${socket} -X POST -H "Content-Type: application/json" --data-binary @- ${api}/usage/claude >/dev/null 2>&1 & printf %s "$i" | sh -c "$1"' evlat-statusline ''

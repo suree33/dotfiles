@@ -1,6 +1,5 @@
 { lib, ... }:
 let
-  # flake.nix の nixConfig と同じ値を、flake 外の nix コマンド向けに nix.conf へ書く
   inherit (import ../../../../flake.nix) nixConfig;
 in
 {

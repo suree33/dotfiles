@@ -182,7 +182,6 @@ publish() {
     git push --quiet --force-with-lease="refs/heads/${branch}:${remote}" origin "HEAD:refs/heads/${branch}" || return 1
   fi
 
-  # 同じ名前の fork の PR や main 以外への PR は対象にしない
   number="$(gh pr list --head "${branch}" --base main --state open --json number,isCrossRepository \
     --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')" || return 1
   if [ -z "${number}" ]; then

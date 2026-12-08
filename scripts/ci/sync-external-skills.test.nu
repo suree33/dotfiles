@@ -24,7 +24,6 @@ def main [] {
     let crlf = render $ENTRY ($ORIGINAL | str replace --all "\n" "\r\n")
     assert equal $crlf.content ($out.content | str replace --all "\n" "\r\n")
 
-    # 足りない metadata のキーは、metadata ブロックの直後（次のトップレベルのキーの前）に足す
     let partial = render $ENTRY "---\nname: example-skill\nlicense: Unlicense\nmetadata:\n  author: example\ndescription: x\n---\n"
     assert equal $partial.content "---\nname: example-skill\nlicense: Unlicense\nmetadata:\n  author: example\n  source: https://gist.github.com/example/0123456789abcdef\ndescription: x\n---\n"
 

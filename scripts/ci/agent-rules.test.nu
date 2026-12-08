@@ -46,43 +46,35 @@ def test-fish [] {
 
         expect-clean (check-fish $root)
 
-        # 1a: fish cannot parse one file
         write ($root | path join conf.d/syntax.fish) "if true\n"
         expect-fail (check-fish-syntax $root) 'fish --no-execute'
         rm -f ($root | path join conf.d/syntax.fish)
 
-        # 1b: function file defines a different name
         write ($root | path join functions/wrong.fish) "function other\nend\n"
         expect-fail (check-fish-functions $root) "must define 'function wrong'"
         rm -f ($root | path join functions/wrong.fish)
 
-        # 1b: function file defines nothing
         write ($root | path join functions/nofunc.fish) "echo nothing\n"
         expect-fail (check-fish-functions $root) "must define 'function nofunc'"
         rm -f ($root | path join functions/nofunc.fish)
 
-        # 1c: bash-style PATH assignment
         write ($root | path join conf.d/path.fish) "set -gx PATH /usr/bin $PATH\n"
         expect-fail (check-fish-path $root) 'use fish_add_path'
         rm -f ($root | path join conf.d/path.fish)
 
-        # 1d: abbreviation outside an interactive guard
         write ($root | path join conf.d/interactive.fish) "abbr -a dc docker compose\n"
         expect-fail (check-fish-interactive $root) 'status is-interactive'
         rm -f ($root | path join conf.d/interactive.fish)
 
-        # 1e: bash-isms
         write ($root | path join conf.d/bash.fish) "export FOO=bar\n[[ -n $FOO ]]\n"
         expect-fail (check-fish-bashisms $root) "'export' is bash syntax"
         expect-fail (check-fish-bashisms $root) "'[[' is bash syntax"
         rm -f ($root | path join conf.d/bash.fish)
 
-        # 1f: startup prints output
         write ($root | path join conf.d/noise.fish) "echo startup noise\n"
         expect-fail (check-fish-behavior $root) 'wrote to stdout'
         rm -f ($root | path join conf.d/noise.fish)
 
-        # 1f: cleanup restores a clean run
         expect-clean (check-fish-behavior $root)
     }
 }

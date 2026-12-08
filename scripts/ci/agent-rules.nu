@@ -1,5 +1,3 @@
-# Agent 向けの散文ルールを機械的に検査する。
-
 const INTERACTIVE_FIX = "guard it with 'if status is-interactive' or 'status is-interactive; or return'"
 const DARWIN_FIX = "the consuming flake sets user and host names; remove it from nix/modules/darwin and nix/hosts/mac"
 const DARWIN_PATTERN = '(/Users/|homeDirectory|home\.username|hostName|HostName|computerName|\bprimaryUser\s*=)'
@@ -15,7 +13,6 @@ def fish-files [root: path]: nothing -> list<path> {
     glob $"($root)/**/*.fish" | sort
 }
 
-# code はコメントを除いた行の中身
 def numbered-lines [file: path]: nothing -> table<file: path, line: int, text: string, code: string> {
     open --raw $file
     | decode utf-8
@@ -155,7 +152,6 @@ def trim-token [token: string]: nothing -> string {
     $token | str replace --all --regex '^[(\[{]+' '' | str replace --all --regex '[)\].,;:}]+$' ''
 }
 
-# フェンス行そのものは落とし、各行にフェンスの内側かどうかを付ける
 def doc-lines [file: path]: nothing -> table {
     let lines = numbered-lines $file
     let fences = $lines | where {|l| $l.text | str trim | str starts-with '```' } | get line
