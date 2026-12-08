@@ -2,6 +2,7 @@
   homebrew = {
     enable = true;
     enableFishIntegration = true;
+    enableZshIntegration = true;
     onActivation = {
       autoUpdate = true;
       upgrade = true;

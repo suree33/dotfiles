@@ -4,21 +4,38 @@ let
 in
 {
   imports = [
-    ./dotfiles
     ./nix
     ./programs/agent-skills
+    ./programs/ask
     ./programs/claude-code
     ./programs/codex
     ./programs/cspell.nix
     ./programs/evlat.nix
+    ./programs/fish
     ./programs/ghostty.nix
     ./programs/git.nix
+    ./programs/herdr
+    ./programs/lazygit.nix
     ./programs/onepassword.nix
+    ./programs/pi
+    ./programs/starship
     ./programs/threadbear-spotify
+    ./programs/zed
+    ./programs/zsh
   ];
 
   home = {
     stateVersion = "26.05";
+
+    sessionVariables = {
+      EDITOR = "nvim";
+      VISUAL = "nvim";
+    };
+    sessionPath = [ "$HOME/.local/bin" ];
+    shellAliases = {
+      ccusage = "bunx ccusage@latest";
+      difit = "fnm exec --using=24 npx difit@latest";
+    };
 
     packages = with pkgs; [
       statix
@@ -29,16 +46,12 @@ in
 
       gh
       ghq
-      lazygit
       git-wt
       hunk
 
-      fish
       coreutils
       neovim
       bat
-      sheldon
-      starship
       ripgrep
       fzf
       tree
@@ -80,9 +93,7 @@ in
       llmAgents.amp
       llmAgents.codex
       llmAgents.claude-code
-      llmAgents.pi
       llmAgents.opencode2
-      llmAgents.herdr
       llmAgents.herdr-core
       llmAgents.crit
       llmAgents.skills

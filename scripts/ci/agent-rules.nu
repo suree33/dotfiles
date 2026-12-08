@@ -232,7 +232,7 @@ def main [] {
     let tracked = ^git -C $root ls-files | lines
     let violations = [
         (check-docs $root ($tracked | where {|file| $file ends-with '.md' }))
-        (check-fish ($root | path join nix/modules/home/dotfiles/config/fish))
+        (check-fish ($root | path join nix/modules/home/programs/fish))
         (check-justfile ($root | path join justfile))
         (check-darwin ($root | path join nix/modules/darwin))
         (check-darwin ($root | path join nix/hosts/mac))
