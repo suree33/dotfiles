@@ -54,7 +54,6 @@ in
     settings = {
       plugins."git-attribution@dotfiles".enabled = true;
 
-      personality = "friendly";
       developer_instructions = ''
         When you create a git commit, always append this trailer to the commit message exactly once:
 
