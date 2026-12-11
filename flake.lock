@@ -160,11 +160,11 @@
     "modern-web-guidance": {
       "flake": false,
       "locked": {
-        "lastModified": 1796050485,
-        "narHash": "sha256-PZ6SFwvVnTi2WMUfe++0STj/PEZfrxCfFpSgGebCq0M=",
+        "lastModified": 1796655213,
+        "narHash": "sha256-CtrjFxqTNEYAeRV6H5crXE5QHb8bW0hM/hfuOIvH/DE=",
         "owner": "GoogleChrome",
         "repo": "modern-web-guidance",
-        "rev": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+        "rev": "583b65a74d801452949eee62242c1e432b804b1e",
         "type": "github"
       },
       "original": {
