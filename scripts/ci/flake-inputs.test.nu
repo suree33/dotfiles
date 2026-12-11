@@ -2,7 +2,7 @@
 # Copyright (c) 2022 Ryotaro "Justin" Kimura, MIT License
 
 use std/assert
-use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version]
+use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version skill-inputs]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -22,6 +22,8 @@ def parent-page [repository: path, revision: string]: nothing -> list<any> {
 }
 
 def main [] {
+    assert equal (skill-inputs '{ inputs }: let local = ../skills; in { a.source = "${local}/a"; b.source = "${inputs.imozuru}/skills/b"; c.source = "${inputs.imozuru}/skills/c"; d.source = "${inputs.cursor-plugins}/x"; }') [imozuru cursor-plugins]
+
     let nodes = {
         root: {
             inputs: {nixpkgs: nixpkgs_2}

@@ -15,6 +15,7 @@ in
   modern-web-guidance.source = "${inputs.modern-web-guidance}/skills/modern-web-guidance";
   yeet.source = "${inputs.openai-skills}/skills/.curated/yeet";
   imozuru.source = "${inputs.imozuru}/skills/imozuru";
+  imogui.source = "${inputs.imozuru}/skills/imogui";
   yomiyasu.source = "${inputs.yomiyasu}/skills/yomiyasu";
 
   deslop.source = "${inputs.cursor-plugins}/cursor-team-kit/skills/deslop";
