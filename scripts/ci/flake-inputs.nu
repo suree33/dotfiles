@@ -3,6 +3,11 @@
 
 const PAGE_SIZE = 128
 
+# スキルの置き場所として skills.nix が参照している flake input の名前
+export def skill-inputs [skills_nix: string]: nothing -> list<string> {
+    $skills_nix | parse --regex 'inputs\.(?<name>[A-Za-z0-9_-]+)' | get name | uniq
+}
+
 export def root-input [nodes: record, name: string] {
     let node = $nodes.root.inputs | get -o $name
     if $node == null { return null }

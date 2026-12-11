@@ -14,7 +14,7 @@ Nix に関係しない PR でも Build のチェックを成功させる。そ�
 2. `_publish-updates.yaml` が更新案を受け取り、`scripts/ci/publish-updates.sh` で検査してから PR を作り、auto-merge を有効にする。main 以外で動いたときは PR を作らない。
 3. 更新 PR に限らず PR が main にマージされると、`auto-rebase.yaml` が残りの更新 PR を main に rebase する。
 
-待たずに上げる flake input は `scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` で決まる。残りの input が待つ日数は `_update-flake.yaml` の `MIN_AGE_DAYS` で決まる。
+待たずに上げる flake input は、`scripts/ci/discover-flake-inputs.nu` の `FREQUENT_INPUTS` と、`nix/modules/home/programs/agent-skills/skills.nix` が参照している input（スキル）で決まる。残りの input が待つ日数は `_update-flake.yaml` の `MIN_AGE_DAYS` で決まる。
 
 ## 手元で更新する場合
 
