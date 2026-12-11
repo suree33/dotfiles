@@ -46,7 +46,6 @@ jobs:
     name: Tirith
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: read
     timeout-minutes: 15
     steps:
@@ -68,7 +67,6 @@ jobs:
     needs: [changes, security]
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: read
     timeout-minutes: 90
     steps:
