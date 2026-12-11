@@ -4,7 +4,6 @@
   ...
 }:
 let
-  localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -27,7 +26,7 @@ in
       rclone
       cloudflared
       cf
-      localPkgs.firecrawl-local
+      llmAgents.firecrawl-local
 
       llmAgents.dsh
 

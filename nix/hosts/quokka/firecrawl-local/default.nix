@@ -1,6 +1,6 @@
 { pkgs, inputs, ... }:
 let
-  localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   systemd.user.services.firecrawl-local = {
@@ -12,7 +12,7 @@ in
 
     Service = {
       Type = "simple";
-      ExecStart = "${localPkgs.firecrawl-local}/bin/firecrawl-local serve --host 127.0.0.1 --port 3002";
+      ExecStart = "${llmAgents.firecrawl-local}/bin/firecrawl-local serve --host 127.0.0.1 --port 3002";
       EnvironmentFile = "-%h/.config/firecrawl-cloud/firecrawl-local.env";
       Environment = [
         "FIRECRAWL_CLOUD=auto"

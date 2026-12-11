@@ -1,5 +1,5 @@
 name: 'Setup Nix'
-description: 'Set up Nix with the shared cache action'
+description: 'Set up Nix; binaries come from the public caches in flake.nix'
 inputs:
   github-token:
     description: Token for authenticated Nix GitHub fetches
@@ -20,9 +20,10 @@ runs:
       shell: bash
       run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
 
-    - name: Install Nix and configure the shared cache
+    - name: Install Nix
       uses: x-ryoppippi/setup-nix@7f7ff26554cbbf09c1ce4f3369ca8fd2120a42d1
       with:
+        cache: none
         github-token: ${{ inputs.github-token || github.token }}
         extra-conf: |
           accept-flake-config = true
