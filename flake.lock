@@ -48,11 +48,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796609269,
-        "narHash": "sha256-7xj0XcdBJqpuAXL89SEw1MdFqr84YkHdbwSzRs4dDLg=",
+        "lastModified": 1796695681,
+        "narHash": "sha256-++V3ra4fkk8G9VwzqubRKvpZW/OGhr5mEDu4hLZ7ASc=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "dc596cc050ee187d0a3d67360e764e4c8238f543",
+        "rev": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
         "type": "github"
       },
       "original": {
