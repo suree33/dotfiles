@@ -30,18 +30,6 @@ claude plugin install dotfiles@suree33
 
 インストール後は `/dotfiles:ask-codex` のように呼び出せる。
 
-### Cursor
-
-このリポジトリを clone し、そのルートで次を実行する。
-
-```sh
-mkdir -p ~/.cursor/plugins/local
-cp -R plugins/dotfiles ~/.cursor/plugins/local/
-```
-
-**Developer: Reload Window** を実行する。
-チームのマーケットプレイスを使う場合は、[`suree33/dotfiles` をリポジトリからインポートする](https://cursor.com/docs/plugins)。
-
 ### Hermes Agent
 
 ```sh

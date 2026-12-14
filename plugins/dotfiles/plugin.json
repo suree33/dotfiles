@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dotfiles",
-  "description": "Claude Code と Codex にセカンドオピニオンを求めるスキルと、日本語の技術文書を執筆・推敲するスキル。",
+  "description": "suree33/dotfiles/skills",
   "author": { "name": "suree33" },
   "homepage": "https://github.com/suree33/dotfiles/tree/main/skills",
   "repository": "https://github.com/suree33/dotfiles",
