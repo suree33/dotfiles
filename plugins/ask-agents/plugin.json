@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "dotfiles",
+  "name": "ask-agents",
   "description": "suree33/dotfiles/skills",
   "author": { "name": "suree33" },
-  "homepage": "https://github.com/suree33/dotfiles/tree/main/skills",
+  "homepage": "https://github.com/suree33/dotfiles/blob/main/plugins/README.md#ask-agents",
   "repository": "https://github.com/suree33/dotfiles",
-  "license": "MIT AND Unlicense"
+  "license": "MIT"
 }

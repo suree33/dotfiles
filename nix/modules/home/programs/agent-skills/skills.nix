@@ -1,13 +1,14 @@
 { inputs }:
 let
   # self 全体を展開すると、リポジトリのどの変更でも全スキルの store path が変わる
-  local = ../../../../../plugins/dotfiles/skills;
+  ask-agents = ../../../../../plugins/ask-agents/skills;
+  ja-writing = ../../../../../plugins/ja-writing/skills;
 in
 {
-  ask-claude.source = "${local}/ask-claude";
-  ask-codex.source = "${local}/ask-codex";
-  cognitive-rhythm-writing.source = "${local}/cognitive-rhythm-writing";
-  japanese-tech-writing.source = "${local}/japanese-tech-writing";
+  ask-claude.source = "${ask-agents}/ask-claude";
+  ask-codex.source = "${ask-agents}/ask-codex";
+  cognitive-rhythm-writing.source = "${ja-writing}/cognitive-rhythm-writing";
+  japanese-tech-writing.source = "${ja-writing}/japanese-tech-writing";
 
   contextual-commit.source = "${inputs.contextual-commits}/skills/contextual-commit";
   recall.source = "${inputs.contextual-commits}/skills/recall";
