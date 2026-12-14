@@ -6,7 +6,7 @@
 
 Nix（Home Manager、nix-darwin）で管理する個人用の dotfiles。
 
-レビュー・調査用の `ask-agents` と日本語執筆用の `ja-writing` は、Nix を使わずに[プラグインとしてインストール](plugins/README.md)できる。
+[Agent Skills 一覧](plugins/README.md)
 
 ## セットアップ
 
