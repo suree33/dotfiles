@@ -1,0 +1,17 @@
+{
+  "name": "suree33",
+  "owner": { "name": "suree33" },
+  "metadata": { "description": "suree33 の dotfiles で管理する Agent Skills。" },
+  "plugins": [
+    {
+      "name": "ask-agents",
+      "source": "./plugins/ask-agents",
+      "description": "suree33/dotfiles/skills"
+    },
+    {
+      "name": "ja-writing",
+      "source": "./plugins/ja-writing",
+      "description": "suree33/dotfiles/skills"
+    }
+  ]
+}

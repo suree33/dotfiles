@@ -17,7 +17,7 @@ def assert-error [text: string, expected: string] {
 
 def main [] {
     let out = render $ENTRY $ORIGINAL
-    assert equal $out.target 'skills/external/example-skill/SKILL.md'
+    assert equal $out.target 'plugins/ja-writing/skills/example-skill/SKILL.md'
     assert equal $out.content "---\nname: example-skill\ndescription: Example\nlicense: Unlicense\nmetadata:\n  author: example\n  source: https://gist.github.com/example/0123456789abcdef\n---\n\n# Body\n"
     assert equal (render $ENTRY $out.content) $out
 

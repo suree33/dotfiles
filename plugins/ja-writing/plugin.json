@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ja-writing",
+  "description": "suree33/dotfiles/skills",
+  "author": { "name": "suree33" },
+  "homepage": "https://github.com/suree33/dotfiles/blob/main/plugins/README.md#ja-writing",
+  "repository": "https://github.com/suree33/dotfiles",
+  "license": "Unlicense"
+}

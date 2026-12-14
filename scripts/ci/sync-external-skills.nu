@@ -1,5 +1,5 @@
 const ROOT = path self ../..
-const MANIFEST = path self ../../skills/external/sources.yml
+const MANIFEST = path self external-skills.yml
 const MAX_FETCH_BYTES = 1048576
 
 def fail [msg: string] {
@@ -116,7 +116,7 @@ export def render [entry: any, text: string]: nothing -> record<target: string, 
         | enumerate
         | each {|row| $additions | where at == $row.index | get line | append $row.item | str join }
         | str join
-    {target: $"skills/external/($name)/SKILL.md", content: $content}
+    {target: $"plugins/ja-writing/skills/($name)/SKILL.md", content: $content}
 }
 
 export def raw-skill-url [gist_url: string]: nothing -> string {

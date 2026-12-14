@@ -6,6 +6,8 @@
 
 Nix（Home Manager、nix-darwin）で管理する個人用の dotfiles。
 
+[Agent Skills 一覧](plugins/README.md)
+
 ## セットアップ
 
 Linux では次のコマンドで適用する。
