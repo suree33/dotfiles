@@ -1,0 +1,12 @@
+{
+  "name": "suree33",
+  "owner": { "name": "suree33" },
+  "metadata": { "description": "suree33 の dotfiles で管理する Agent Skills。" },
+  "plugins": [
+    {
+      "name": "dotfiles",
+      "source": "./plugins/dotfiles",
+      "description": "Claude Code と Codex にセカンドオピニオンを求めるスキルと、日本語の技術文書を執筆・推敲するスキル。"
+    }
+  ]
+}

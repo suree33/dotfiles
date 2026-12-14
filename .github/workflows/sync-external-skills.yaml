@@ -9,7 +9,8 @@ on:
     paths:
       - .github/workflows/sync-external-skills.yaml
       - scripts/ci/sync-external-skills.nu
-      - skills/external/**
+      - skills/external/sources.yml
+      - plugins/dotfiles/skills/*/SKILL.md
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -54,7 +55,7 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: sync/external-skills
-          add-paths: skills/external
+          add-paths: plugins/dotfiles/skills/*/SKILL.md
           commit-message: "chore(external-skills): sync redistributed skills"
           title: "chore(external-skills): sync redistributed skills"
           body: "Upstream gist の変更を `scripts/ci/sync-external-skills.nu` で同期します。"

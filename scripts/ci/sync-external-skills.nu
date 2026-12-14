@@ -116,7 +116,7 @@ export def render [entry: any, text: string]: nothing -> record<target: string, 
         | enumerate
         | each {|row| $additions | where at == $row.index | get line | append $row.item | str join }
         | str join
-    {target: $"skills/external/($name)/SKILL.md", content: $content}
+    {target: $"plugins/dotfiles/skills/($name)/SKILL.md", content: $content}
 }
 
 export def raw-skill-url [gist_url: string]: nothing -> string {
