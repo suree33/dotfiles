@@ -20,6 +20,7 @@
       "zed-delta"
       "orchard"
       "tinycast"
+      "coteditor"
     ];
     masApps = {
       "RunCat Neo" = 6757801838;
