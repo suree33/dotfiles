@@ -1,9 +1,12 @@
 const REFERENCES = 'plugins/skill-authoring/skills/skill-authoring/references'
 const ROOT = path self ../..
+const NOTICE_FILE = '(?i)^(?:licen[cs]es?|notices?|copying|copyright|authors|patents|attributions?|third[-_ ]?party(?:notices?)?)([._ -]|$)|\.license$'
+const FILE_MODES = ['000000' '100644' '100755']
 
 def blob [repo: path, object: string] {
+    if $object =~ '^0+$' { return null }
     let file = ^git -C $repo cat-file blob $object | complete
-    if $file.exit_code != 0 or ($file.stdout | describe) != 'string' {
+    if $file.exit_code != 0 or ($file.stdout | describe) != 'string' or ($file.stdout | str contains (char nul)) {
         error make {msg: $"cannot read ($object) as text: ($file.stderr)"}
     }
     $file.stdout
@@ -19,41 +22,67 @@ def adapt-viewer [html: string] {
         error make {msg: 'review upstream toast usage in eval-viewer/viewer.html'}
     }
     if $viewer == $html { return $html }
-    $viewer | str replace '<!DOCTYPE html>' "<!DOCTYPE html>\n<!-- Modified by suree33: removed the unused toast styles, element and function. -->"
+    $viewer | str replace --regex '(?i)^(?:<!doctype html>\r?\n)?' "$0<!-- Modified by suree33: removed the unused toast styles, element and function. -->\n"
 }
 
-export def changes [repo: path, source: record, dest: path] {
-    let license = $dest | path join ($source.license | path basename)
-    if (blob $repo $"HEAD:($source.license)") != (open --raw $license) {
+def render [name: string, text] {
+    if $text == null { return null }
+    match $name {
+        'SKILL-MECHANICS.md' => { $text | str replace --all 'SKILL.md' 'guide.md' }
+        'eval-viewer/viewer.html' => { adapt-viewer $text }
+        _ => $text
+    }
+}
+
+def notices [text] {
+    $text | default '' | lines
+    | where {|line| $line =~ '(?i)copyright|©|SPDX-(?:License-Identifier|FileCopyrightText)|^\s*licen[cs]e:|licensed under|all rights reserved' }
+}
+
+def changes [repo: path, source: record] {
+    let directory = $REFERENCES | path join ($source.path | path basename)
+    let license = $ROOT | path join $directory ($source.license | path basename)
+    if (blob $repo $"main:($source.license)") != (open --raw $license) {
         error make {msg: $"($source.repo) license changed; review before redistributing"}
     }
 
-    let files = ^git -C $repo ls-tree -r '--format=%(objectmode) %(objectname) %(path)' $"HEAD:($source.path)"
-        | lines
-        | parse '{mode} {hash} {path}'
-    let expected = glob -D $"($dest)/**/*"
-        | where {|file| $file != $license or ($source.license | path dirname) == $source.path }
-        | path relative-to $dest
-        | each {|name| if $name == 'guide.md' { 'SKILL.md' } else { $name } }
-        | sort
-    if ($files.path | sort) != $expected or ($files | any {|f| $f.mode not-in ['100644' '100755'] }) {
-        error make {msg: $"($source.repo) file list or type changed; review before redistributing"}
-    }
-
-    $files | each {|file|
-        let name = if $file.path == 'SKILL.md' { 'guide.md' } else { $file.path }
-        let upstream = blob $repo $file.hash
-        let content = match $name {
-            'SKILL-MECHANICS.md' => { $upstream | str replace --all 'SKILL.md' 'guide.md' }
-            'eval-viewer/viewer.html' => { adapt-viewer $upstream }
-            _ => $upstream
+    # 改名は削除と追加に分け、前回の同期元になかったローカルファイルを残す。
+    let diff = ^git -C $repo diff-tree --no-commit-id --no-renames --raw --no-abbrev -r -z $source.revision main
+    let prefix = $source.path + '/'
+    $diff | split row (char nul) | drop 1 | chunks 2 | each {|entry|
+        let path = $entry.1
+        let parent = $path | path dirname
+        let inside = $path starts-with $prefix
+        let ancestor = $parent == '' or ($prefix starts-with ($parent + '/'))
+        if ($inside or $ancestor) and ($path | path basename) =~ $NOTICE_FILE {
+            error make {msg: $"($source.repo) review license or notice change: ($path)"}
         }
-        if $content != (open --raw ($dest | path join $name)) {
-            {
-                target: ($REFERENCES | path join ($source.path | path basename) $name)
-                content: $content
-                executable: ($file.mode == '100755')
-            }
+        if not $inside { return null }
+
+        let file = $entry.0 | parse ':{before} {after} {old} {new} {status}' | first
+        let relative = $path | str replace $prefix ''
+        if $file.before not-in $FILE_MODES or $file.after not-in $FILE_MODES {
+            error make {msg: $"($source.repo) special file: ($path)"}
+        }
+        if $relative =~ '(?i)[[:cntrl:]\\]|(^|/)(\.+|\.git(?:attributes|ignore|modules)?|\.envrc)(/|$)' {
+            error make {msg: $"($source.repo) unsafe path: ($path)"}
+        }
+        let name = if $relative == 'SKILL.md' and $file.status != 'D' {
+            'guide.md'
+        } else if $relative =~ '(?i)^guide\.md(/|$)|(^|/)skill\.md(/|$)' {
+            error make {msg: $"($source.repo) review skill entry point: ($path)"}
+        } else { $relative }
+
+        let old = blob $repo $file.old
+        let new = blob $repo $file.new
+        if (notices $old) != (notices $new) {
+            error make {msg: $"($source.repo) review rights notice in ($path)"}
+        }
+        {
+            target: ($directory | path join $name)
+            previous: (render $name $old)
+            content: (render $name $new)
+            executable: ($file.after == '100755')
         }
     }
 }
@@ -63,13 +92,14 @@ export def main [] {
     let results = open ($ROOT | path join $manifest) | each {|source|
         let repo = mktemp --directory
         try {
-            ^git clone --quiet --bare --depth 1 --no-tags --branch main $"https://github.com/($source.repo).git" $repo
-            let dest = $ROOT | path join $REFERENCES ($source.path | path basename)
-            let files = changes $repo $source $dest
+            if $source.revision !~ '^[0-9a-f]{40}$' { error make {msg: 'invalid upstream revision'} }
+            ^git init --quiet --bare $repo
+            ^git -C $repo fetch --quiet --depth 1 --no-tags $"https://github.com/($source.repo).git" refs/heads/main:refs/heads/main $source.revision
+            let files = changes $repo $source
             let revision = if ($files | is-empty) {
                 $source.revision
             } else {
-                ^git -C $repo rev-parse HEAD | str trim
+                ^git -C $repo rev-parse main | str trim
             }
             {source: ($source | update revision $revision), files: $files}
         } finally {

@@ -29,4 +29,6 @@
 個別のスキルとして検出されないよう、同梱する各 `SKILL.md` を `guide.md` に改名し、`SKILL-MECHANICS.md` からの参照も合わせている。
 評価画面の `viewer.html` からは、使われていない通知用の要素とその CSS・JavaScript を除いている。
 
-[GitHub Actions](../.github/workflows/sync-external-skills.yaml) で毎日[同期スクリプト](../scripts/ci/sync-external-skills.nu)を実行し、変更があれば PR を作成する。同梱するスキルのファイル構成やライセンスが変わったときは同期を止めて差分を確認する。
+[GitHub Actions](../.github/workflows/sync-external-skills.yaml) が毎日[同期スクリプト](../scripts/ci/sync-external-skills.nu)を実行し、変更があれば PR を作成する。`skill-authoring` では、前回記録したコミットと上流の `main` を比較し、通常のテキストファイルの追加・変更・削除・改名を反映する。同期元にない独自ファイルは残す。
+
+ライセンスや権利表示の変更、シンボリックリンクやバイナリの追加、独自ファイルとの衝突を検出した場合は同期を止める。上流のファイルが移動・削除された場合は、更新 PR でスキル本体からのリンクも確認する。
