@@ -16,6 +16,11 @@ def assert-error [text: string, expected: string] {
     assert str contains $message $expected
 }
 
+def commit [repo: path, message: string] {
+    ^git -C $repo add .
+    ^git -C $repo -c user.email=test@example.invalid -c user.name=Test -c commit.gpgsign=false commit --quiet -m $message
+}
+
 def test-guides [] {
     let tmp = mktemp -d
     try {
@@ -29,8 +34,7 @@ def test-guides [] {
         '[guide](SKILL.md)' | save ($skill | path join SKILL-MECHANICS.md)
         ^git init --quiet $repo
         ^git -C $repo config core.hooksPath /dev/null
-        ^git -C $repo add .
-        ^git -C $repo -c user.email=test@example.invalid -c user.name=Test -c commit.gpgsign=false commit --quiet -m fixture
+        commit $repo fixture
 
         'MIT' | save ($dest | path join LICENSE)
         $ORIGINAL | save ($dest | path join guide.md)
@@ -47,13 +51,12 @@ def test-guides [] {
         let html = "<!DOCTYPE html>\n    // ---- Toast ----\n    function showToast(message) {\n    }\n\n"
         $html | save ($skill | path join $viewer)
         'previous' | save ($dest | path join $viewer)
-        ^git -C $repo add .
-        ^git -C $repo -c user.email=test@example.invalid -c user.name=Test -c commit.gpgsign=false commit --quiet -m viewer
+        commit $repo viewer
         let adapted = changes $repo $source $dest | where target ends-with $viewer | first
         assert str contains $adapted.content 'Modified by suree33'
         assert not ($adapted.content | str contains 'showToast')
         'showToast("Saved")' | save --append ($skill | path join $viewer)
-        ^git -C $repo -c user.email=test@example.invalid -c user.name=Test -c commit.gpgsign=false commit --quiet -am usage
+        commit $repo usage
         let used = try { changes $repo $source $dest; null } catch {|err| $err.msg }
         assert str contains $used 'review upstream toast usage'
 
@@ -63,11 +66,9 @@ def test-guides [] {
         'other' | save --force ($dest | path join LICENSE)
         let changed = try { changes $repo $source $dest; null } catch {|err| $err.msg }
         assert str contains $changed 'license changed'
-    } catch {|err|
+    } finally {
         rm -r $tmp
-        error make $err
     }
-    rm -r $tmp
 }
 
 def main [] {

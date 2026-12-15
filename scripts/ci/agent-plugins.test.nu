@@ -38,7 +38,6 @@ def check-plugin [name: string, expected: list<string>] {
 def check-authoring [] {
     check-plugin skill-authoring [skill-authoring]
     let skill = $ROOT | path join plugins/skill-authoring/skills/skill-authoring
-    # 再帰探索するクライアントでも、同梱した 2 つを単独で登録させない。
     assert equal (glob $"($skill)/**/SKILL.md") [($skill | path join SKILL.md)]
     let refs = $skill | path join references
     for source in (open ($refs | path join sources.json)) {

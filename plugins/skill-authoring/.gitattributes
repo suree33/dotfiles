@@ -1,3 +1,2 @@
-# 同梱する上流のファイルは原本の行末空白も維持する。
 skills/skill-authoring/references/skill-creator/** linguist-vendored whitespace=-blank-at-eol
 skills/skill-authoring/references/writing-for-agents/** linguist-vendored
