@@ -7,5 +7,5 @@ license: MIT AND Apache-2.0
 # skill-authoring
 
 - スキルを作成・改善・評価するときは、同梱の [skill-creator](references/skill-creator/guide.md) を使う。
-- 初稿や改稿ができたら、評価の前に [writing-for-agents](references/writing-for-agents/guide.md) で指示文を見直す。
-- 同梱の評価ツールを使うときは、先に[実行環境と結果の配置](references/evaluation.md)を確認する。
+  - 評価ツールを使う場合は、テストの準備前に[実行環境と結果の配置](references/evaluation.md)を確認する。
+- 初稿や改稿ができたら、評価の前に [writing-for-agents](references/writing-for-agents/guide.md) で指示文を見直す。レビューだけを頼まれたときも使う。
