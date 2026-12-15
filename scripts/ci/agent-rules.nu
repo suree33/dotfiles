@@ -170,7 +170,7 @@ export def check-docs [root: path, files: list<string>]: nothing -> list<string>
             let code = if $l.fenced {
                 $l.text
             } else {
-                $spans | where {|span| $span !~ '^".*"$' } | str join ' '
+                $spans | where {|span| $span !~ '^"(?:[^"\\]|\\.)*"$' } | str join ' '
             }
             let recipe_errors = $code
                 | parse --regex '\bjust\s+(?<recipe>[A-Za-z0-9_.-]+)'
