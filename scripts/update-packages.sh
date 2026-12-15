@@ -6,8 +6,8 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 pkg_root="nix/packages"
 system="$(nix eval --raw --impure --expr builtins.currentSystem)"
-# nix-update は --flake でも updateScript の実行時に <nixpkgs> を参照する。
-nixpkgs="$(nix flake metadata --json --inputs-from . nixpkgs | jq -er .path)" || exit 1
+# nix-update は --flake でも updateScript で <nixpkgs> を参照するので、固定したソースをストアに取得する。
+nixpkgs="$(nix flake prefetch --json --inputs-from . nixpkgs | jq -er .storePath)" || exit 1
 nix_update=(nix run --inputs-from . nixpkgs#nix-update --)
 
 names=()
