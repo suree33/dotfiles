@@ -19,7 +19,6 @@
       "anomalyco/tap/hex"
       "zed-delta"
       "orchard"
-      "tinycast"
       "coteditor"
     ];
     masApps = {
