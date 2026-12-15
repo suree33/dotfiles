@@ -12,6 +12,11 @@
       "name": "ja-writing",
       "source": "./plugins/ja-writing",
       "description": "suree33/dotfiles/skills"
+    },
+    {
+      "name": "skill-authoring",
+      "source": "./plugins/skill-authoring",
+      "description": "suree33/dotfiles/skills"
     }
   ]
 }

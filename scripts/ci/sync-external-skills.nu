@@ -1,3 +1,5 @@
+use authoring-guides.nu
+
 const ROOT = path self ../..
 const MANIFEST = path self external-skills.yml
 const MAX_FETCH_BYTES = 1048576
@@ -147,10 +149,11 @@ def main [] {
         fail 'sources.yml must contain a sources list'
     }
 
-    let rendered = $manifest.sources | each {|entry|
+    let gists = $manifest.sources | each {|entry|
         if not (is-record $entry) { fail 'each source must be a mapping' }
         render $entry (fetch ($entry.gist? | default ''))
     }
+    let rendered = $gists ++ (authoring-guides)
     if ($rendered.target | uniq | length) != ($rendered | length) {
         fail 'sources.yml contains duplicate skill names'
     }
@@ -168,6 +171,7 @@ def main [] {
             let path = $staged | path join $item.target
             mkdir ($path | path dirname)
             $item.content | save $path
+            if ($item.executable? | default false) { ^chmod +x $path }
         }
 
         try {

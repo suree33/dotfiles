@@ -86,6 +86,9 @@ def test-docs [] {
         write ($root | path join README.md) "# Test\n\nRun `just build` and see `nix/modules/home/default.nix`.\n\n```sh\njust build\n```\n"
         expect-clean (check-docs $root ['README.md'])
 
+        write ($root | path join README.md) 'Prompt: `"I just sent a file"`. Run `just build`.'
+        expect-clean (check-docs $root ['README.md'])
+
         write ($root | path join README.md) "# Test\n\nRun `just deploy` and see `docs/missing.md`.\n\n```sh\njust nope\n```\n"
         let violations = (check-docs $root ['README.md'])
         expect-fail $violations "just recipe 'deploy' does not exist"

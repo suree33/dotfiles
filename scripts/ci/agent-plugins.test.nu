@@ -35,10 +35,35 @@ def check-plugin [name: string, expected: list<string>] {
     }
 }
 
+def check-authoring [] {
+    check-plugin skill-authoring [skill-authoring]
+    let skill = $ROOT | path join plugins/skill-authoring/skills/skill-authoring
+    # 再帰探索するクライアントでも、同梱した 2 つを単独で登録させない。
+    assert equal (glob $"($skill)/**/SKILL.md") [($skill | path join SKILL.md)]
+    let refs = $skill | path join references
+    for source in (open ($refs | path join sources.json)) {
+        let name = $source.path | path basename
+        let dir = $refs | path join $name
+        assert ($source.revision =~ '^[0-9a-f]{40}$')
+        assert equal ($dir | path join ($source.license | path basename) | path type) 'file'
+        let guide = open --raw ($dir | path join guide.md)
+        assert equal ($guide | split row '---' | get 1 | from yaml | get name) $name
+    }
+    for doc in [SKILL.md references/evaluation.md references/writing-for-agents/guide.md references/writing-for-agents/SKILL-MECHANICS.md] {
+        let file = $skill | path join $doc
+        for link in (open --raw $file | parse --regex '\]\((?<path>[^):#]+)\)' | get path) {
+            let target = $file | path dirname | path join $link | path expand
+            assert ($target | str starts-with $"($skill)/")
+            assert equal ($target | path type) 'file' $"($doc) must include ($link)"
+        }
+    }
+}
+
 def main [] {
     cd $ROOT
     assert not ('plugin.json' | path exists) 'Keep the repository AGENTS.md outside the plugins'
     check-plugin ask-agents [ask-claude ask-codex]
     check-plugin ja-writing (open scripts/ci/external-skills.yml | get sources.name)
+    check-authoring
     print 'Agent plugin checks passed'
 }

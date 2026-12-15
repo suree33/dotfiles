@@ -1,0 +1,14 @@
+[
+  {
+    "repo": "anthropics/skills",
+    "path": "skills/skill-creator",
+    "license": "skills/skill-creator/LICENSE.txt",
+    "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+  },
+  {
+    "repo": "mattpocock/skills",
+    "path": "skills/productivity/writing-for-agents",
+    "license": "LICENSE",
+    "revision": "665a2d04a818b88e57e5f535f958794134857c25"
+  }
+]

@@ -167,7 +167,8 @@ export def check-docs [root: path, files: list<string>]: nothing -> list<string>
         doc-lines ($root | path join $file)
         | each {|l|
             let spans = code-spans $l.text
-            let code = if $l.fenced { $l.text } else { $spans | str join ' ' }
+            # 引用したプロンプトなど、文字列リテラルの中の just はコマンドではない。
+            let code = if $l.fenced { $l.text } else { $spans | where {|span| $span !~ '^".*"$' } | str join ' ' }
             let recipe_errors = $code
                 | parse --regex '\bjust\s+(?<recipe>[A-Za-z0-9_.-]+)'
                 | get recipe
