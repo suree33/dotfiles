@@ -17,6 +17,13 @@ in
   home.packages = with pkgs; [
     appcleaner
     mas
+    localPkgs.paco
     (callPackage ./container { inherit (localPkgs) container-compose; })
   ];
+
+  # copyApps が適用時に Nix の版へ戻すため、Paco の自動更新を止める。
+  targets.darwin.defaults."jp.kiok.paco" = {
+    SUEnableAutomaticChecks = false;
+    SUAutomaticallyUpdate = false;
+  };
 }

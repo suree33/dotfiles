@@ -67,6 +67,7 @@ lint *args:
 
 # 設定とスクリプトの回帰チェックを実行する
 test:
+  nu --no-config-file nix/packages/paco/update.test.nu
   nu --no-config-file scripts/ci/flake-inputs.test.nu
   nu --no-config-file scripts/ci/agent-rules.nu
   nu --no-config-file scripts/ci/agent-rules.test.nu

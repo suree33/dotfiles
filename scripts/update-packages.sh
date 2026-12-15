@@ -6,6 +6,8 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 pkg_root="nix/packages"
 system="$(nix eval --raw --impure --expr builtins.currentSystem)"
+# nix-update は --flake でも updateScript の実行時に <nixpkgs> を参照する。
+nixpkgs="$(nix flake metadata --json --inputs-from . nixpkgs | jq -er .path)" || exit 1
 nix_update=(nix run --inputs-from . nixpkgs#nix-update --)
 
 names=()
@@ -49,7 +51,7 @@ for name in "${names[@]}"; do
   before="$(nix eval --raw ".#packages.${system}.${name}.version")"
   echo "==> ${name} (${before})"
 
-  if ! "${nix_update[@]}" --flake "${name}"; then
+  if ! NIX_PATH="nixpkgs=${nixpkgs}" "${nix_update[@]}" --flake --use-update-script "${name}"; then
     echo "update-packages: ${name}: nix-update に失敗したので元に戻します" >&2
     restore "${name}"
     failed+=("${name} (nix-update)")
