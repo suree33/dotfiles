@@ -118,7 +118,13 @@ def test-guides [tmp: path] {
     'collision' | save upstream/skills/example-skill/local.md
     assert-rejected collision 'local changes would be lost'
     rm upstream/skills/example-skill/local.md
-    for notice in [NOTICE LICENSES/MIT.txt skills/LICENSES/MIT.txt skills/example-skill/docs/LICENSES/MIT.txt] {
+    for notice in [
+        NOTICE
+        LICENSES/MIT.txt
+        THIRD_PARTY_NOTICES/MIT.txt
+        skills/LICENSES/MIT.txt
+        skills/example-skill/docs/LICENSES/MIT.txt
+    ] {
         let file = 'upstream' | path join $notice
         mkdir ($file | path dirname)
         'notice' | save $file

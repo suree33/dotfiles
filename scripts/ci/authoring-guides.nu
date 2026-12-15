@@ -1,6 +1,6 @@
 const REFERENCES = 'plugins/skill-authoring/skills/skill-authoring/references'
 const ROOT = path self ../..
-const NOTICE_NAME = '(?i)^(?:licen[cs]es?|notices?|copying|copyright|authors|patents|attributions?|third[-_ ]?party(?:notices?)?)'
+const NOTICE_NAME = '(?i)^(?:licen[cs]es?|notices?|copying|copyright|authors|patents|attributions?|third[-_ ]?party(?:[-_ ]?notices?)?)'
 const NOTICE_DIR = $NOTICE_NAME + '$'
 const NOTICE_FILE = $NOTICE_NAME + '([._ -]|$)|\.license$'
 const FILE_MODES = ['000000' '100644' '100755']

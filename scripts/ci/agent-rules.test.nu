@@ -89,6 +89,11 @@ def test-docs [] {
         write ($root | path join README.md) 'Prompt: `"I just sent a file"`. Run `just build`.'
         expect-clean (check-docs $root ['README.md'])
 
+        write ($root | path join README.md) 'Prompt: `"just kidding"`. Run `bash -c "just missing"`.'
+        let errors = check-docs $root ['README.md']
+        assert equal ($errors | length) 1
+        expect-fail $errors "just recipe 'missing' does not exist"
+
         write ($root | path join README.md) 'The `just` tool prints `"build complete"` to `stdout`.'
         expect-clean (check-docs $root ['README.md'])
 
