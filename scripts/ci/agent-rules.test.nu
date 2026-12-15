@@ -89,6 +89,12 @@ def test-docs [] {
         write ($root | path join README.md) 'Prompt: `"I just sent a file"`. Run `just build`.'
         expect-clean (check-docs $root ['README.md'])
 
+        write ($root | path join README.md) 'The `just` tool prints `"build complete"` to `stdout`.'
+        expect-clean (check-docs $root ['README.md'])
+
+        write ($root | path join README.md) 'Pass `"just deploy"` to `bash -c`.'
+        expect-fail (check-docs $root ['README.md']) "just recipe 'deploy' does not exist"
+
         write ($root | path join README.md) 'Run `"$SHELL" -c "just deploy"`.'
         expect-fail (check-docs $root ['README.md']) "just recipe 'deploy' does not exist"
 

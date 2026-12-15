@@ -1,6 +1,8 @@
 const REFERENCES = 'plugins/skill-authoring/skills/skill-authoring/references'
 const ROOT = path self ../..
-const NOTICE_FILE = '(?i)^(?:licen[cs]es?|notices?|copying|copyright|authors|patents|attributions?|third[-_ ]?party(?:notices?)?)([._ -]|$)|\.license$'
+const NOTICE_NAME = '(?i)^(?:licen[cs]es?|notices?|copying|copyright|authors|patents|attributions?|third[-_ ]?party(?:notices?)?)'
+const NOTICE_DIR = $NOTICE_NAME + '$'
+const NOTICE_FILE = $NOTICE_NAME + '([._ -]|$)|\.license$'
 const FILE_MODES = ['000000' '100644' '100755']
 
 def blob [repo: path, object: string] {
@@ -39,6 +41,17 @@ def notices [text] {
     | where {|line| $line =~ '(?i)copyright|©|SPDX-(?:License-Identifier|FileCopyrightText)|^\s*licen[cs]e:|licensed under|all rights reserved' }
 }
 
+def notice-path [path: string, scope: list<string>] {
+    let parts = $path | path split
+    for part in ($parts | drop 1 | enumerate) {
+        let expected = $scope | get --optional $part.index
+        if $part.item == $expected { continue }
+        if $part.item =~ $NOTICE_DIR { return true }
+        if $expected != null { return false }
+    }
+    ($parts | last) =~ $NOTICE_FILE
+}
+
 def changes [repo: path, source: record] {
     let directory = $REFERENCES | path join ($source.path | path basename)
     let license = $ROOT | path join $directory ($source.license | path basename)
@@ -49,15 +62,13 @@ def changes [repo: path, source: record] {
     # 改名は削除と追加に分け、前回の同期元になかったローカルファイルを残す。
     let diff = ^git -C $repo diff-tree --no-commit-id --no-renames --raw --no-abbrev -r -z $source.revision main
     let prefix = $source.path + '/'
+    let scope = $source.path | path split
     $diff | split row (char nul) | drop 1 | chunks 2 | each {|entry|
         let path = $entry.1
-        let parent = $path | path dirname
-        let inside = $path starts-with $prefix
-        let ancestor = $parent == '' or ($prefix starts-with ($parent + '/'))
-        if ($inside or $ancestor) and ($path | path basename) =~ $NOTICE_FILE {
+        if (notice-path $path $scope) {
             error make {msg: $"($source.repo) review license or notice change: ($path)"}
         }
-        if not $inside { return null }
+        if not ($path starts-with $prefix) { return null }
 
         let file = $entry.0 | parse ':{before} {after} {old} {new} {status}' | first
         let relative = $path | str replace $prefix ''
@@ -80,7 +91,7 @@ def changes [repo: path, source: record] {
         }
         {
             target: ($directory | path join $name)
-            previous: (render $name $old)
+            previous: {content: (render $name $old), executable: ($file.before == '100755')}
             content: (render $name $new)
             executable: ($file.after == '100755')
         }

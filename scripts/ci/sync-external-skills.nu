@@ -184,8 +184,12 @@ def write-changes [changes: list] {
             let path = $ROOT | path join $target
             let backup = match ($path | path type) {
                 file => {
-                    if 'previous' in $op.item and (open --raw $path) != $op.item.previous {
-                        fail $"local changes would be lost: ($target)"
+                    if 'previous' in $op.item {
+                        let mode = ls -laD $path | get 0.mode
+                        let current = {content: (open --raw $path), executable: ($mode =~ '^..[xs]')}
+                        if $current != $op.item.previous {
+                            fail $"local changes would be lost: ($target)"
+                        }
                     }
                     $op.backup
                 }

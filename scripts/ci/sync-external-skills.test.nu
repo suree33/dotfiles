@@ -41,6 +41,7 @@ def test-guides [tmp: path] {
     'sources: []' | save scripts/ci/external-skills.yml
 
     $env.GIT_ALLOW_PROTOCOL = 'file'
+    $env.GIT_CONFIG_NOSYSTEM = '1'
     $env.GIT_CONFIG_GLOBAL = $tmp | path join gitconfig
     ^git config --file $env.GIT_CONFIG_GLOBAL $"url.file://($tmp)/upstream.insteadOf" https://github.com/example/skills.git
     ^git init --quiet -b main upstream
@@ -96,19 +97,34 @@ def test-guides [tmp: path] {
     assert not ($adapted | str contains 'showToast')
 
     commit $REFERENCES synced
+    mkdir upstream/skills/license-checker/LICENSES
+    'MIT' | save upstream/skills/license-checker/LICENSES/MIT.txt
+    'readme' | save upstream/README.md
+    commit upstream unrelated
     let again = sync-guides
     assert equal $again.exit_code 0 $again.stderr
     assert not ($again.stdout | str contains 'updated:')
     assert equal (^git -C $REFERENCES status --porcelain) ''
 
-    'pending' | save --force upstream/skills/example-skill/SKILL.md
+    let executable = $REFERENCES | path join other/new.md
+    ^chmod -x $executable
+    commit $REFERENCES local-mode
     rm upstream/skills/other/new.md
+    assert-rejected mode 'local changes would be lost'
+    ^chmod +x $executable
+    commit $REFERENCES restore-mode
+
+    'pending' | save --force upstream/skills/example-skill/SKILL.md
     'collision' | save upstream/skills/example-skill/local.md
     assert-rejected collision 'local changes would be lost'
     rm upstream/skills/example-skill/local.md
-    'notice' | save upstream/NOTICE
-    assert-rejected notice 'notice change'
-    rm upstream/NOTICE
+    for notice in [NOTICE LICENSES/MIT.txt skills/LICENSES/MIT.txt skills/example-skill/docs/LICENSES/MIT.txt] {
+        let file = 'upstream' | path join $notice
+        mkdir ($file | path dirname)
+        'notice' | save $file
+        assert-rejected $notice 'notice change'
+        rm $file
+    }
     'Copyright 2026 Example' | save upstream/skills/other/header.md
     assert-rejected copyright 'rights notice'
     rm upstream/skills/other/header.md
