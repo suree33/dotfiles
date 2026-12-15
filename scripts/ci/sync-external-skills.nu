@@ -1,3 +1,5 @@
+use authoring-guides.nu
+
 const ROOT = path self ../..
 const MANIFEST = path self external-skills.yml
 const MAX_FETCH_BYTES = 1048576
@@ -141,58 +143,108 @@ def fetch [gist_url: string]: nothing -> string {
     $result.stdout
 }
 
+def write-changes [changes: list] {
+    if ($changes | is-empty) { return }
+
+    # 同じファイルシステム上で mv できるように、repo 内に準備する。
+    let temporary = mktemp --directory --tmpdir-path $ROOT
+    mut applied = []
+    let failure = try {
+        let operations = $changes
+            | sort-by {|item| $item.content != null }
+            | enumerate
+            | each {|entry|
+                let item = $entry.item
+                let staged = if $item.content != null {
+                    let path = $temporary | path join $"new-($entry.index)"
+                    $item.content | save --raw $path
+                    if ($item.executable? | default false) { ^chmod +x $path }
+                    $path
+                }
+                {item: $item, staged: $staged, backup: ($temporary | path join $"old-($entry.index)")}
+            }
+
+        for op in $operations {
+            let target = $op.item.target
+            let parts = $target | split row '/'
+            if ($parts | any {|part| $part =~ '^\.*$' }) { fail $"invalid target: ($target)" }
+            mut parent = $ROOT
+            for part in ($parts | drop 1) {
+                $parent = $parent | path join $part
+                match ($parent | path type) {
+                    dir => {}
+                    null => {
+                        mkdir $parent
+                        $applied ++= [{path: $parent, backup: null}]
+                    }
+                    _ => { fail $"expected directory: ($parent)" }
+                }
+            }
+
+            let path = $ROOT | path join $target
+            let backup = match ($path | path type) {
+                file => {
+                    if 'previous' in $op.item {
+                        let mode = ls -laD $path | get 0.mode
+                        let current = {content: (open --raw $path), executable: ($mode =~ '^..[xs]')}
+                        if $current != $op.item.previous {
+                            fail $"local changes would be lost: ($target)"
+                        }
+                    }
+                    $op.backup
+                }
+                dir => {
+                    if $op.staged == null or (ls --all $path | is-not-empty) { fail $"expected file: ($path)" }
+                    mv $path $op.backup
+                    $applied ++= [{path: $path, backup: $op.backup}]
+                    null
+                }
+                null => { null }
+                _ => { fail $"expected file: ($path)" }
+            }
+            if $op.staged == null {
+                if $backup == null { continue }
+                mv $path $op.backup
+            } else {
+                if $backup != null { cp --preserve [mode timestamps] $path $backup }
+                mv --force $op.staged $path
+            }
+            $applied ++= [{path: $path, backup: $backup}]
+        }
+        null
+    } catch {|error| $error }
+
+    if $failure != null {
+        for item in ($applied | reverse) {
+            if $item.backup == null { rm $item.path } else { mv --force $item.backup $item.path }
+        }
+    }
+    rm --recursive --force $temporary
+    if $failure != null { $failure.raw }
+}
+
 def main [] {
     let manifest = open --raw $MANIFEST | from yaml
     if not (is-record $manifest) or (($manifest.sources? | describe) !~ '^(list|table)') {
         fail 'sources.yml must contain a sources list'
     }
 
-    let rendered = $manifest.sources | each {|entry|
+    let gists = $manifest.sources | each {|entry|
         if not (is-record $entry) { fail 'each source must be a mapping' }
         render $entry (fetch ($entry.gist? | default ''))
     }
+    let guides = authoring-guides
+    let rendered = $gists ++ $guides
     if ($rendered.target | uniq | length) != ($rendered | length) {
-        fail 'sources.yml contains duplicate skill names'
+        fail 'multiple updates target the same file'
     }
 
-    let changes = $rendered | where {|item|
+    let changed_gists = $gists | where {|item|
         let destination = $ROOT | path join $item.target
-        not ($destination | path exists) or (open --raw $destination) != $item.content
+        ($destination | path type) != 'file' or ($destination | path expand) != $destination or (open --raw $destination) != $item.content
     }
-    if ($changes | is-not-empty) {
-        # 置き換えを同じファイルシステム上の mv にするため、一時ディレクトリを repo の中に作る
-        let temporary = mktemp --directory --tmpdir-path $ROOT
-        let staged = $temporary | path join staged
-        let backups = $temporary | path join backups
-        for item in $changes {
-            let path = $staged | path join $item.target
-            mkdir ($path | path dirname)
-            $item.content | save $path
-        }
-
-        try {
-            for item in $changes {
-                let destination = $ROOT | path join $item.target
-                mkdir ($destination | path dirname)
-                if ($destination | path exists) {
-                    let backup = $backups | path join $item.target
-                    mkdir ($backup | path dirname)
-                    cp --preserve [mode timestamps] $destination $backup
-                }
-                mv --force ($staged | path join $item.target) $destination
-            }
-        } catch {|error|
-            let replaced = $changes | where {|item| not ($staged | path join $item.target | path exists) }
-            for item in ($replaced | reverse) {
-                let destination = $ROOT | path join $item.target
-                let backup = $backups | path join $item.target
-                if ($backup | path exists) { mv --force $backup $destination } else { rm --force $destination }
-            }
-            rm --recursive --force $temporary
-            $error.raw
-        }
-        rm --recursive --force $temporary
-    }
+    let changes = $changed_gists ++ $guides
+    write-changes $changes
 
     for item in $rendered {
         print (if $item.target in $changes.target { $"updated: ($item.target)" } else { $"unchanged: ($item.target)" })

@@ -167,7 +167,12 @@ export def check-docs [root: path, files: list<string>]: nothing -> list<string>
         doc-lines ($root | path join $file)
         | each {|l|
             let spans = code-spans $l.text
-            let code = if $l.fenced { $l.text } else { $spans | str join ' ' }
+            let code = if $l.fenced {
+                $l.text
+            } else {
+                let shell_c = $spans | any {|span| $span =~ '\b(?:bash|fish|sh|zsh)\s+-c$' }
+                $spans | where {|span| $span !~ '^"(?:[^"\\]|\\.)*"$' or ($shell_c and $span =~ '^"just\s+\S+"$') }
+            }
             let recipe_errors = $code
                 | parse --regex '\bjust\s+(?<recipe>[A-Za-z0-9_.-]+)'
                 | get recipe

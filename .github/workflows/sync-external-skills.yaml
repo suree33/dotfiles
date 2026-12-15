@@ -9,8 +9,10 @@ on:
     paths:
       - .github/workflows/sync-external-skills.yaml
       - scripts/ci/sync-external-skills.nu
+      - scripts/ci/authoring-guides.nu
       - scripts/ci/external-skills.yml
       - plugins/ja-writing/skills/*/SKILL.md
+      - plugins/skill-authoring/skills/skill-authoring/references/**
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,6 +40,10 @@ jobs:
       - name: Sync external skills
         run: nix develop -c nu scripts/ci/sync-external-skills.nu
 
+      - name: Include upstream files matched by .gitignore
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: git add --force -- plugins/skill-authoring/skills/skill-authoring/references/{skill-creator,writing-for-agents}
+
       # PR の作成者を App にするのは、GITHUB_TOKEN で作った PR では CI が動かず、必須チェックが揃わないため
       - name: Create App token
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -55,7 +61,9 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: sync/external-skills
-          add-paths: plugins/ja-writing/skills/*/SKILL.md
+          add-paths: |
+            plugins/ja-writing/skills/*/SKILL.md
+            plugins/skill-authoring/skills/skill-authoring/references/
           commit-message: "chore(external-skills): sync redistributed skills"
           title: "chore(external-skills): sync redistributed skills"
-          body: "Upstream gist の変更を `scripts/ci/sync-external-skills.nu` で同期します。"
+          body: "外部スキルの変更を `scripts/ci/sync-external-skills.nu` で同期します。"

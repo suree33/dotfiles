@@ -86,6 +86,23 @@ def test-docs [] {
         write ($root | path join README.md) "# Test\n\nRun `just build` and see `nix/modules/home/default.nix`.\n\n```sh\njust build\n```\n"
         expect-clean (check-docs $root ['README.md'])
 
+        write ($root | path join README.md) 'Prompt: `"I just sent a file"`. Run `just build`.'
+        expect-clean (check-docs $root ['README.md'])
+
+        write ($root | path join README.md) 'Prompt: `"just kidding"`. Run `bash -c "just missing"`.'
+        let errors = check-docs $root ['README.md']
+        assert equal ($errors | length) 1
+        expect-fail $errors "just recipe 'missing' does not exist"
+
+        write ($root | path join README.md) 'The `just` tool prints `"build complete"` to `stdout`.'
+        expect-clean (check-docs $root ['README.md'])
+
+        write ($root | path join README.md) 'Pass `"just deploy"` to `bash -c`.'
+        expect-fail (check-docs $root ['README.md']) "just recipe 'deploy' does not exist"
+
+        write ($root | path join README.md) 'Run `"$SHELL" -c "just deploy"`.'
+        expect-fail (check-docs $root ['README.md']) "just recipe 'deploy' does not exist"
+
         write ($root | path join README.md) "# Test\n\nRun `just deploy` and see `docs/missing.md`.\n\n```sh\njust nope\n```\n"
         let violations = (check-docs $root ['README.md'])
         expect-fail $violations "just recipe 'deploy' does not exist"
