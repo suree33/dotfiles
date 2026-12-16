@@ -10,7 +10,6 @@ CODEX_TRAILER = re.compile(
     rb"Co-authored-by:\s*Codex(?:\s+[^<]*)?\s*<noreply@openai\.com>\s*",
     re.IGNORECASE,
 )
-EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"}
 
 
 def coauthor() -> str:
@@ -30,9 +29,9 @@ def coauthor() -> str:
     if not row:
         return "Codex"
     model, effort = row
-    if effort not in EFFORTS or not isinstance(model, str):
+    if not isinstance(effort, str) or not re.fullmatch(r"[a-z]{1,32}", effort):
         return "Codex"
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", model):
+    if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", model):
         return "Codex"
 
     if model.startswith("gpt-"):

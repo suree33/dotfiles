@@ -48,8 +48,12 @@ with sqlite3.connect(Path(os.environ["CODEX_SQLITE_HOME"]) / "state_5.sqlite") a
     db.executemany("INSERT INTO threads VALUES (?, ?, ?)", [
         ("other", "gpt-5.4", "xhigh"),
         ("test", "gpt-6.3-astra", "high"),
+        ("new-effort", "gpt-5.4", "adaptive"),
         ("no-model", None, "high"),
         ("no-effort", "gpt-6.3-astra", None),
+        ("empty-effort", "gpt-5.4", ""),
+        ("invalid-effort", "gpt-5.4", "high\n"),
+        ("long-effort", "gpt-5.4", "a" * 33),
         ("invalid", "gpt-6.3\nSigned-off-by: Test", "high"),
     ])
 PY
@@ -78,7 +82,12 @@ check_message "other
 
 Co-authored-by: Codex GPT-5.4 XHigh <noreply@openai.com>"
 
-for id in missing no-model no-effort invalid; do
+CODEX_THREAD_ID=new-effort git commit -q --allow-empty -m new-effort
+check_message "new-effort
+
+Co-authored-by: Codex GPT-5.4 Adaptive <noreply@openai.com>"
+
+for id in missing no-model no-effort empty-effort invalid-effort long-effort invalid; do
   CODEX_THREAD_ID="$id" git commit -q --allow-empty -m "$id"
   check_message "$id
 
