@@ -28,23 +28,66 @@ git add file
 git commit -qm original
 git switch -q main
 
-export CODEX_THREAD_ID=test
+export CODEX_SQLITE_HOME="$tmp/state" CODEX_THREAD_ID=test
+mkdir "$CODEX_SQLITE_HOME"
 echo test >other
 git add other && git commit -qm "変更" -m "$alice" && git status --short
 check_message "変更
 
 $alice
 $codex"
+test ! -e "$CODEX_SQLITE_HOME/state_5.sqlite"
+
+python3 - <<'PY'
+import os
+import sqlite3
+from pathlib import Path
+
+with sqlite3.connect(Path(os.environ["CODEX_SQLITE_HOME"]) / "state_5.sqlite") as db:
+    db.execute("CREATE TABLE threads (id TEXT PRIMARY KEY, model TEXT, reasoning_effort TEXT)")
+    db.executemany("INSERT INTO threads VALUES (?, ?, ?)", [
+        ("other", "gpt-5.4", "xhigh"),
+        ("test", "gpt-6.3-astra", "high"),
+        ("no-model", None, "high"),
+        ("no-effort", "gpt-6.3-astra", None),
+        ("invalid", "gpt-6.3\nSigned-off-by: Test", "high"),
+    ])
+PY
+
+with_model='Co-authored-by: Codex GPT-6.3 Astra High <noreply@openai.com>'
+git commit -q --amend --no-edit
+check_message "変更
+
+$alice
+$with_model"
 
 git commit -q --amend --no-edit
 check_message "変更
 
 $alice
-$codex"
+$with_model"
 
 printf 'from file\n\n%s\n%s\n' "$codex" 'Co-authored-by: Codex GPT <noreply@openai.com>' >message
 git commit -q --allow-empty --no-verify -F message
 check_message "from file
+
+$with_model"
+
+CODEX_THREAD_ID=other git commit -q --allow-empty -m other
+check_message "other
+
+Co-authored-by: Codex GPT-5.4 XHigh <noreply@openai.com>"
+
+for id in missing no-model no-effort invalid; do
+  CODEX_THREAD_ID="$id" git commit -q --allow-empty -m "$id"
+  check_message "$id
+
+$codex"
+done
+
+printf 'invalid database' >"$CODEX_SQLITE_HOME/state_5.sqlite"
+git commit -q --allow-empty -m fallback
+check_message "fallback
 
 $codex"
 

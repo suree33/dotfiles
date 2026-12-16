@@ -18,7 +18,7 @@
 
     settings = {
       developer_instructions = ''
-        When you create a git commit, always append this trailer to the commit message exactly once:
+        When you create a git commit, let the prepare-commit-msg hook add the Codex co-author trailer with the model and reasoning effort. If the hook is unavailable, append this trailer exactly once:
 
         Co-authored-by: Codex <noreply@openai.com>
 
