@@ -12,6 +12,7 @@ in
     inputs.rex.homeManagerModules.default
     ./firecrawl-local
     ./den
+    ./dsh
     ./rclone-dropbox
   ];
 
