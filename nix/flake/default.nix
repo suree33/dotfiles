@@ -33,6 +33,8 @@
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           just
+          git
+          python3
           nushell
           fish
           coreutils
