@@ -96,6 +96,7 @@ in
       llmAgents.herdr-core
       llmAgents.crit
       llmAgents.skills
+      devin-cli
 
       _1password-cli
     ];
