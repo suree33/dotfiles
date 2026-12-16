@@ -13,7 +13,6 @@ CODEX_TRAILER = re.compile(
 
 
 def coauthor() -> str:
-    # 設定ファイルの既定値は、このスレッドで選んだモデルと異なることがある。
     root = os.getenv("CODEX_SQLITE_HOME") or os.getenv("CODEX_HOME") or "~/.codex"
     try:
         database = Path(root).expanduser().absolute() / "state_5.sqlite"
@@ -56,13 +55,11 @@ def main():
     if not body.strip():
         return
     trailer = f"Co-authored-by: {coauthor()} <noreply@openai.com>"
-    result = subprocess.run(
+    updated = subprocess.check_output(
         ["git", "interpret-trailers", "--no-divider", "--where=end", "--trailer", trailer],
         input=body,
-        stdout=subprocess.PIPE,
-        check=True,
     )
-    message.write_bytes(result.stdout)
+    message.write_bytes(updated)
 
 
 if __name__ == "__main__":

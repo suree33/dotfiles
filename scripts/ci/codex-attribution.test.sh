@@ -59,17 +59,13 @@ with sqlite3.connect(Path(os.environ["CODEX_SQLITE_HOME"]) / "state_5.sqlite") a
 PY
 
 with_model='Co-authored-by: Codex GPT-6.3 Astra High <noreply@openai.com>'
-git commit -q --amend --no-edit
-check_message "変更
+for _ in 1 2; do
+  git commit -q --amend --no-edit
+  check_message "変更
 
 $alice
 $with_model"
-
-git commit -q --amend --no-edit
-check_message "変更
-
-$alice
-$with_model"
+done
 
 printf 'from file\n\n%s\n%s\n' "$codex" 'Co-authored-by: Codex GPT <noreply@openai.com>' >message
 git commit -q --allow-empty --no-verify -F message
