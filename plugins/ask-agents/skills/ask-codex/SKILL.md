@@ -170,7 +170,7 @@ echo "=== ANSWER ==="; cat "$OUT"
 
 - 未コミットの変更は `git diff`、`git diff --cached` と `git status --short` に出る未追跡ファイルを確認する。
 - ベースブランチからの変更は `git diff main...HEAD` で確認する。`main` は対象のベースブランチに置き換える。
-- 特定のコミットは `git show <SHA>` で確認する。
+- 特定のコミットは `git show --diff-merges=first-parent <SHA>` で確認する。マージコミットでは、取り込んだ変更を最初の親との差分として表示する。
 
 ### 3. 計画・migration の妥当性検証（レシピ B）
 

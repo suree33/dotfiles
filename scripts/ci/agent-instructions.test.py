@@ -22,12 +22,14 @@ def check(configuration, *, claude):
     """
     output = subprocess.check_output(["nix", "eval", "--json", configuration, "--apply", select])
     files = json.loads(output)
-    base = Path("agents/AGENTS.base.md").read_text()
+    base = Path("agents/AGENTS.base.md").read_text(encoding="utf-8")
     assert base.strip(), "Empty shared instructions"
     assert files["pi"] == base, configuration
-    assert files["codex"] == base + "\n" + Path("agents/codex.md").read_text(), configuration
+    codex = Path("agents/codex.md").read_text(encoding="utf-8")
+    assert files["codex"] == base + "\n" + codex, configuration
     if claude:
-        assert files["claude"] == base + "\n" + Path("agents/claude-code.md").read_text(), configuration
+        claude_code = Path("agents/claude-code.md").read_text(encoding="utf-8")
+        assert files["claude"] == base + "\n" + claude_code, configuration
     else:
         assert files["claude"] is None, configuration
 
