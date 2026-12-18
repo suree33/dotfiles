@@ -2,6 +2,7 @@
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   port = "3080";
+  publicHost = "dsh.sur33.com";
 
   start = pkgs.writeShellScript "dsh-web" ''
     set -euo pipefail
@@ -9,13 +10,14 @@ let
     exec ${llmAgents.dsh}/bin/dsh --profile web --no-open \
       --host 127.0.0.1 --port ${port} \
       --trusted-host "$tailnet_host" \
-      --public-url "https://$tailnet_host:${port}/"
+      --trusted-host "${publicHost}" \
+      --public-url "https://${publicHost}/"
   '';
 in
 {
   systemd.user.services.dsh = {
     Unit = {
-      Description = "dsh Web UI (tailnet via tailscale serve)";
+      Description = "dsh Web UI (${publicHost} via cloudflare tunnel, tailnet via tailscale serve)";
       After = [ "network-online.target" ];
     };
 
