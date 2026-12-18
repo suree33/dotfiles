@@ -8,7 +8,7 @@ description: >-
 license: MIT
 metadata:
   author: Suree33
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # ask-codex
@@ -32,6 +32,10 @@ Codex を呼ぶ前に、何を相談するのかを一言ユーザーに伝え�
 
 Codex は **read-only の上位 reviewer** なので、`-s read-only` を既定にする。プロンプトは shell エスケープを避けるため **stdin 経由**（`codex exec -`）で渡す。
 
+相互に相談を繰り返さないよう、Codex に渡す依頼文の先頭には毎回次の一文を入れる。以下のレシピでは `printf` がこの一文を付けるので、`$PROMPT` には依頼の本文だけを入れる。
+
+> この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。
+
 中心となる作法は 2 つ。
 
 1. **回答の取り出し（`cat`）を、Codex を呼ぶのと同じコマンド内で完結させる**。`OUT=$(mktemp …)` の `$OUT` は次のシェル呼び出し（別シェル）では消えるため、後続の Read で読もうとするとパスを失う。同一コマンド内で `cat` すれば、挙動を一切仮定せず確実に回答を取れる。
@@ -46,19 +50,21 @@ Codex は **read-only の上位 reviewer** なので、`-s read-only` を既定�
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' "$PROMPT" | codex exec - -s read-only -C <DIR> -o "$OUT" >/dev/null 2>"$ERR" \
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' "$PROMPT" \
+  | codex exec - -s read-only -C <DIR> -o "$OUT" >/dev/null 2>"$ERR" \
   || { echo "codex failed:"; cat "$ERR"; exit 1; }
 cat "$OUT"
 ```
 
 ### B. 時間のかかる呼び出し（バックグラウンド）
 
-`codex exec` は数分かかることがあり、フォアグラウンド実行は環境により打ち切られる。深掘り調査や `codex exec review` でのコードレビューなど長くなりそうなものは、**自分のハーネスのバックグラウンド実行機構で投げる**（指定方法はハーネス側に任せる）。コマンド本体は用途で `codex exec -`（相談・調査）か `codex exec review`（diff レビュー、後述）を使い分ける。
+`codex exec` は数分かかることがあり、フォアグラウンド実行は環境により打ち切られる。深掘り調査やコードレビューなど長くなりそうなものはハーネスのバックグラウンド実行機能を使う。
 
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' "$PROMPT" | codex exec - -s read-only -C <DIR> -o "$OUT" >/dev/null 2>"$ERR" \
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' "$PROMPT" \
+  | codex exec - -s read-only -C <DIR> -o "$OUT" >/dev/null 2>"$ERR" \
   || { echo "codex failed:"; cat "$ERR"; exit 1; }
 echo "=== ANSWER ==="; cat "$OUT"
 ```
@@ -68,8 +74,8 @@ echo "=== ANSWER ==="; cat "$OUT"
 ### フラグの意味
 
 - `codex exec -`: stdin からプロンプトを読む。長文・コードブロック・特殊文字を安全に渡せる。
-- `-s read-only`: 読み取りのみ許可。このスキルでは**既定でこれを付ける**（助言・レビュー役なので書き込みは不要）。CLI/config 自体の既定値ではない。**`codex exec` 専用で、`codex exec review` には無い**（付けるとエラー）。
-- `-C <DIR>`: `codex exec` の作業ルート。調査・レビュー対象のリポジトリを指す。省略時はカレントディレクトリ。**`codex exec review` には `-C` が無い**ので、review は同一コマンド内で `cd <DIR>` してから呼ぶ（後述）。
+- `-s read-only`: 読み取りのみ許可。このスキルでは**既定でこれを付ける**（助言・レビュー役なので書き込みは不要）。CLI/config 自体の既定値ではない。
+- `-C <DIR>`: `codex exec` の作業ルート。調査・レビュー対象のリポジトリを指す。省略時はカレントディレクトリ。
 - `-o <FILE>`: Codex の**最終メッセージだけ**をこのファイルに書き出す。**完了時にのみ書かれる**（実行中は空）ので、完了前に読まないこと。正準レシピではここを回答のソースにする。
 - stdout: Codex は最終メッセージを stdout にも出すが、正準レシピでは `-o` から取るので `>/dev/null` で捨てる（二重掲載を防ぎコンテキストを節約）。
 - stderr: 進捗ログ・ヘッダ・warning・hook・末尾のエコー・`tokens used`、**およびエラー**（認証切れ・無効フラグ・repo check 失敗など）が出る。`2>/dev/null` で単純に捨てると `cat "$OUT"` が空のときに原因が見えなくなるので、**一時ファイル（`$ERR`）に逃がし、失敗時だけ `cat "$ERR"` する**。成功時はコンテキストに入らず、失敗時だけ原因が見える。
@@ -88,7 +94,8 @@ echo "=== ANSWER ==="; cat "$OUT"
 どちらもユーザーによる指示が無ければ指定せず、Codex の設定デフォルトに従う。
 
 ```bash
-printf '%s' "$PROMPT" | codex exec - -s read-only -C <DIR> \
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' "$PROMPT" \
+  | codex exec - -s read-only -C <DIR> \
   -m gpt-5.5 -c model_reasoning_effort="high" -o "$OUT" >/dev/null 2>"$ERR"
 ```
 
@@ -112,7 +119,7 @@ LLM は例に従うのが得意なので、**下の各例で `printf` に渡す�
 - 外部仕様の確認が要るなら「公式ドキュメントを web 検索で確認して」と明示する
 - レビューは **意図 → 実装** の順でさせる（まず意図に照らして妥当か、次に実装）
 
-プロンプト本文は `printf '%s' '…'` のように**単引用符**で囲むと、本文中の `$` やバッククォートがシェルに解釈されず安全（本文に ASCII の `'` を含めるときだけ別の囲み方にする）。
+プロンプト本文は `printf '%s\n' '制約' '本文'` のように**単引用符**で囲むと、本文中の `$` やバッククォートがシェルに解釈されず安全（本文に ASCII の `'` を含めるときだけ別の囲み方にする）。
 
 ## 用途別の使い方例
 
@@ -123,7 +130,8 @@ LLM は例に従うのが得意なので、**下の各例で `printf` に渡す�
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' '意図: 認証トークンのリフレッシュ方式を決めたい。現状は API 呼び出しごとに
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' \
+  '意図: 認証トークンのリフレッシュ方式を決めたい。現状は API 呼び出しごとに
 有効期限を確認して同期リフレッシュしており（@src/auth/client.ts）、高頻度の並行
 リクエストで二重リフレッシュが起きる。
 
@@ -142,14 +150,13 @@ cat "$OUT"
 
 ### 2. コードレビュー
 
-**重要な制約**: `codex exec review` の対象範囲フラグ（`--uncommitted` / `--base` / `--commit`）は、カスタム指示 PROMPT（`-` の stdin・位置引数どちらも）と**併用できない**（codex 0.142.4 で確認。併用すると `error: the argument '--uncommitted' cannot be used with '[PROMPT]'` で即失敗する）。したがって用途で 2 つに分ける。
-
-**2a. 観点・意図を伝えるレビュー（このスキルの主用途・推奨）**: 範囲フラグと観点指示を両立できないので、`codex exec review` ではなく `codex exec -`（レシピ A/B）を使い、プロンプト内で `git diff` などを確認させて範囲を指定する。`-s read-only` / `-C` / stdin がそのまま使え、エスケープも避けられる。
+差分だけをレビューするときも、再依頼を禁じる指示を渡せるように `codex exec -`（レシピ A/B）を使う。レビュー対象は依頼文に明記する。
 
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' '意図: この変更は idle 通知音の抑制時だけ挙動を変えるべきで、ユーザー入力
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' \
+  '意図: この変更は idle 通知音の抑制時だけ挙動を変えるべきで、ユーザー入力
 要求音の再生には影響しないはず。未コミットの変更を git diff（必要なら git diff --cached や
 untracked も）で確認して。まず意図に照らして妥当か、次に実装を見て。
 着眼点: 条件の反転、デフォルト値の変化、client/server 間の意味のずれ。
@@ -159,27 +166,11 @@ untracked も）で確認して。まず意図に照らして妥当か、次に�
 echo "=== ANSWER ==="; cat "$OUT"
 ```
 
-**2b. 観点指定なしの素の差分レビュー**: カスタム指示が要らないなら `codex exec review` の範囲フラグをそのまま使える（PROMPT を付けないので前述の制約に当たらない）。`codex exec` と違い `-C` も `-s` も無いので、対象リポジトリ内で `cd` してから呼ぶ。
+レビュー範囲に応じて依頼文に次の確認方法を含める。
 
-```bash
-OUT=$(mktemp /tmp/codex_review.XXXXXX.txt)
-ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-cd /path/to/repo || exit 1
-codex exec review --uncommitted -o "$OUT" >/dev/null 2>"$ERR" \
-  || { echo "codex failed:"; cat "$ERR"; exit 1; }
-echo "=== ANSWER ==="; cat "$OUT"
-```
-
-範囲フラグの差し替え（上の `codex exec review …` 行を置き換え。いずれも PROMPT は付けない）:
-
-```bash
-codex exec review --uncommitted -o "$OUT" >/dev/null 2>"$ERR"   # 未コミット（staged + unstaged + untracked）
-codex exec review --base main   -o "$OUT" >/dev/null 2>"$ERR"   # ベースブランチとの差分
-codex exec review --commit <SHA> -o "$OUT" >/dev/null 2>"$ERR"  # 特定コミット
-```
-
-- 観点を伝えたいレビューは 2a（`codex exec -` + git diff）を使う。範囲フラグ + カスタム指示は併用不可。
-- review は対象リポジトリ内で実行する（`-C` は無いので `cd` してから呼ぶ）。リポジトリ外なら `--skip-git-repo-check` は使えるが、レビュー対象の diff が無ければ意味がない。
+- 未コミットの変更は `git diff`、`git diff --cached` と `git status --short` に出る未追跡ファイルを確認する。
+- ベースブランチからの変更は `git diff main...HEAD` で確認する。`main` は対象のベースブランチに置き換える。
+- 特定のコミットは `git show <SHA>` で確認する。
 
 ### 3. 計画・migration の妥当性検証（レシピ B）
 
@@ -188,7 +179,8 @@ codex exec review --commit <SHA> -o "$OUT" >/dev/null 2>"$ERR"  # 特定コミ�
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' '実装前の計画をレビューして、コーディング前に潰すべきギャップだけ挙げて。
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' \
+  '実装前の計画をレビューして、コーディング前に潰すべきギャップだけ挙げて。
 計画: イベント同期がサーバに弾かれたら repair_required を立て、コンパクトな snapshot を
 送り、サーバが整合シーケンスを ack した後にだけ増分イベントを再開する。
 関連: @src/sync/event-syncer.ts @src/db/sync-state.ts @api/types.ts。
@@ -208,7 +200,8 @@ echo "=== ANSWER ==="; cat "$OUT"
 ```bash
 OUT=$(mktemp /tmp/codex_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/codex_err.XXXXXX.txt)
-printf '%s' 'テスト foo_test.go の TestBar が CI で稀に落ちる。根本原因を調査して。
+printf '%s\n' 'この依頼では ask-claude を使わず、Claude Code に再依頼せずに独立して判断してください。' \
+  'テスト foo_test.go の TestBar が CI で稀に落ちる。根本原因を調査して。
 成功条件: 再現条件と原因箇所をファイル:行で特定し、最小修正案を提示すること。
 外部ライブラリ起因が疑われるなら、該当ライブラリの公式ドキュメントを web 検索で確認して。' \
   | codex exec - -s read-only -C /path/to/repo -o "$OUT" >/dev/null 2>"$ERR" \
