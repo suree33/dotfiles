@@ -11,12 +11,10 @@
     ".claude/.markdownlint.json".source = ./markdownlint.json;
     ".claude/scripts/statusline-command.sh".source = ./scripts/statusline-command.sh;
     ".claude/rules/pstack-models.md".source = ./pstack-models.md;
-    ".claude/rules/claude-code-settings.md".source = ./claude-code-settings.md;
   };
 
   config.programs.claude-code = {
     package = null;
-    context = ./CLAUDE.md;
     hooks."filter-test-output.sh" = ./hooks/filter-test-output.sh;
 
     settings = {

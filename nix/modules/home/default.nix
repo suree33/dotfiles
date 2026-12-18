@@ -4,6 +4,7 @@ let
 in
 {
   imports = [
+    ./agent-instructions.nix
     ./nix
     ./programs/agent-skills
     ./programs/ask

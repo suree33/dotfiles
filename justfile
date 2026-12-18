@@ -67,6 +67,7 @@ lint *args:
 
 # 設定とスクリプトの回帰チェックを実行する
 test:
+  python3 scripts/ci/agent-instructions.test.py
   bash scripts/ci/codex-attribution.test.sh
   nu --no-config-file scripts/ci/flake-inputs.test.nu
   nu --no-config-file scripts/ci/agent-rules.nu
