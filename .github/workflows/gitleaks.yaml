@@ -21,4 +21,4 @@ jobs:
       - uses: ./.github/actions/setup-nix
 
       - name: Gitleaks
-        run: nix run nixpkgs#gitleaks -- git --redact --verbose .
+        run: nix develop -c gitleaks git --redact --verbose .

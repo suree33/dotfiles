@@ -4,7 +4,7 @@
 
 ## 必須チェック
 
-main の ruleset はリポジトリの外で設定している。必須にするのは Build、Lint、Tirith の 3 つで、Actionlint と Gitleaks は必須ではない。
+main の ruleset はリポジトリの外で設定している。必須にするのは Build、Lint、Tirith、Gitleaks の 4 つで、Actionlint は必須ではない。
 ruleset は必須チェックをジョブの `name` で照合する。ジョブ名を変えるときは ruleset も合わせて変える。
 Nix に関係しない PR でも Build のチェックを成功させる。その理由は `nix-build.yaml` の冒頭のコメントにある。
 
