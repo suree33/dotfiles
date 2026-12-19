@@ -4,7 +4,11 @@ set -euo pipefail
 input=$(cat)
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 
-if [[ ! "$cmd" =~ ^(pnpm test|yarn test|pytest|go test) ]]; then
+# 出力フィルタはコマンド全体を bash -c に渡すため、自動許可は単一のテスト実行
+# だけに限る。複合コマンド・改行・シェルメタ文字は通常の許可フローに委ねる。
+# 引数は安全な文字だけを許可し、コマンド名の直後は空白か終端に限定する
+# （pytestfoo のような別コマンドを pytest として許可しないため）。
+if [[ ! "$cmd" =~ ^(pnpm[[:blank:]]+test|yarn[[:blank:]]+test|pytest|go[[:blank:]]+test)([[:blank:]]+[A-Za-z0-9_./:=,@%+~-]+)*[[:blank:]]*$ ]]; then
   echo '{}'
   exit 0
 fi
