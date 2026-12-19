@@ -17,11 +17,6 @@
     mutableSettings = true;
 
     settings = {
-      developer_instructions = ''
-        Let prepare-commit-msg add the Codex co-author trailer. Omit it from commit proposals.
-        If the hook is unavailable, append this line once to each commit you create:
-
-        Co-authored-by: Codex <noreply@openai.com>'';
       web_search = "live";
       approvals_reviewer = "auto_review";
       service_tier = "default";

@@ -8,7 +8,7 @@ description: >-
 license: MIT
 metadata:
   author: Suree33
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # ask-claude
@@ -42,6 +42,10 @@ Opus tier と Fable tier は、タスクの難度と必要な能力で使い分�
 
 Claude は read-only の相談役として使う。Claude Code には作業ディレクトリ指定フラグがないため、同じ shell 内で対象リポジトリへ `cd` する。プロンプトは shell 展開と引数長制限を避けるため stdin で渡す。
 
+相互に相談を繰り返さないよう、Claude に渡す依頼文の先頭には毎回次の一文を入れる。
+
+> この依頼では ask-codex を使わず、Codex に再依頼せずに独立して判断してください。
+
 ```bash
 OUT=$(mktemp /tmp/claude_answer.XXXXXX.txt)
 ERR=$(mktemp /tmp/claude_err.XXXXXX.txt)
@@ -49,6 +53,7 @@ cd <DIR> || exit 1
 claude -p --model opus --permission-mode plan --no-session-persistence \
       >"$OUT" 2>"$ERR" <<'CLAUDE_PROMPT' \
   || { echo "claude failed:"; cat "$ERR"; exit 1; }
+この依頼では ask-codex を使わず、Codex に再依頼せずに独立して判断してください。
 ここに Claude へ渡す依頼文を書く
 CLAUDE_PROMPT
 cat "$OUT"
@@ -83,6 +88,7 @@ Claude の公式 prompting guidance に合わせる。
 基本形:
 
 ```text
+この依頼では ask-codex を使わず、Codex に再依頼せずに独立して判断してください。
 <context>
 何を達成したいか、なぜ必要か、現状、関連ファイル、既に分かっていること。
 </context>
@@ -113,6 +119,7 @@ cd /path/to/repo || exit 1
 claude -p --model opus --permission-mode plan --no-session-persistence \
       >"$OUT" 2>"$ERR" <<'CLAUDE_PROMPT' \
   || { echo "claude failed:"; cat "$ERR"; exit 1; }
+この依頼では ask-codex を使わず、Codex に再依頼せずに独立して判断してください。
 <context>
 この変更は idle 通知音だけを抑制し、ユーザー入力要求音には影響しない必要がある。
 未コミット差分と関連 caller を git diff、git status、コード検索で確認して。
@@ -143,6 +150,7 @@ cd /path/to/repo || exit 1
 claude -p --model fable --permission-mode plan --no-session-persistence \
       >"$OUT" 2>"$ERR" <<'CLAUDE_PROMPT' \
   || { echo "claude failed:"; cat "$ERR"; exit 1; }
+この依頼では ask-codex を使わず、Codex に再依頼せずに独立して判断してください。
 <context>
 イベント同期の再設計を検討している。repair_required、snapshot、ack 後の増分再開を導入したい。
 利用者は移行中も書き込みを止められない。関連: @src/sync/ @src/db/ @api/types.ts。
