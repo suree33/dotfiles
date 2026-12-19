@@ -1,7 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" は .github/workflows と root の action.yml しか見ないため、
+    # composite action のディレクトリも明示的に指定する
+    directories:
+      - "/"
+      - "/.github/actions/setup-nix"
     schedule:
       interval: "daily"
     cooldown:
