@@ -36,14 +36,12 @@
       permissions = {
         defaultMode = "auto";
         allow = [
-          "Bash(find:*)"
           "Bash(grep:*)"
-          "Bash(rg:*)"
           "Bash(gh pr diff:*)"
           "Bash(gh pr list:*)"
           "Bash(gh pr view:*)"
-          "Bash(codex:*)"
           "Bash(obsidian-cli:*)"
+          # codex は --dangerously-bypass-approvals-and-sandbox などで read-only を外せるため許可ルールに置かない。
         ];
         deny = [
           "Bash(rm -rf /)"
@@ -51,7 +49,6 @@
           "Bash(sudo *)"
         ];
       };
-      skipAutoPermissionPrompt = true;
 
       hooks = {
         PreToolUse = [
@@ -140,7 +137,7 @@
         FORCE_AUTOUPDATE_PLUGINS = "1";
         CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
       };
-      enableAllProjectMcpServers = true;
+      # プロジェクトの .mcp.json にある MCP サーバーは自動承認しない（enableAllProjectMcpServers を置かない）。
 
       agentPushNotifEnabled = true;
       inputNeededNotifEnabled = true;
