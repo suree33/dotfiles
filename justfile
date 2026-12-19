@@ -21,9 +21,28 @@ refresh-fish-completions:
 news *args:
   home-manager news --flake . {{args}}
 
-# 7 日より古い Nix の世代を削除する
+# Home Manager の直近 3 世代を残して Nix の世代を削除し、不要なストアを回収する
 clean:
-  nix-collect-garbage --delete-older-than 7d
+  #!/usr/bin/env bash
+  set -euo pipefail
+  state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+  user_profiles_dir="$state_home/nix/profiles"
+  global_profiles_dir="${NIX_STATE_DIR:-/nix/var/nix}/profiles/per-user/${USER:-$(id -un)}"
+  # Home Manager と同じ優先順位でプロファイルの置き場を決める
+  if [ -d "$user_profiles_dir" ]; then
+    profiles_dir="$user_profiles_dir"
+  elif [ -d "$global_profiles_dir" ]; then
+    profiles_dir="$global_profiles_dir"
+  else
+    profiles_dir=""
+  fi
+  profile="${profiles_dir:+$profiles_dir/home-manager}"
+  if [ -n "$profile" ] && { [ -e "$profile" ] || [ -L "$profile" ]; }; then
+    nix-env --delete-generations +3 --profile "$profile"
+  else
+    echo "clean: Home Manager のプロファイルが見つからないため、世代の削除を飛ばして Nix のストアだけ回収します" >&2
+  fi
+  nix-collect-garbage
 
 # flake input を更新する。引数は nix flake update に渡す
 update *args:
