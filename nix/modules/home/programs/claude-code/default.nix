@@ -31,8 +31,6 @@
         type = "command";
       };
 
-      advisorModel = "fable";
-
       permissions = {
         defaultMode = "auto";
         allow = [
