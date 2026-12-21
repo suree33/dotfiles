@@ -50,6 +50,8 @@ in
       hunk
 
       coreutils
+      jq
+      bc
       neovim
       bat
       ripgrep
