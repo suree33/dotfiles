@@ -39,6 +39,7 @@ jobs:
               - 'flake.nix'
               - 'flake.lock'
               - 'nix/**'
+              - 'agents/**'
               - '.github/workflows/nix-build.yaml'
               - '.github/actions/setup-nix/**'
 

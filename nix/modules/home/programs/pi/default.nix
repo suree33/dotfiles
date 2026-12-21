@@ -11,8 +11,6 @@
     # pi は起動時に lastChangelogVersion などを settings.json へ書き込む
     mutableSettings = true;
     settings = lib.importJSON ./agent/settings.json;
-    context = ./agent/AGENTS.md;
-    appendSystem = ./agent/APPEND_SYSTEM.md;
   };
 
   home.file = {
