@@ -32,13 +32,10 @@
       permissions = {
         defaultMode = "auto";
         allow = [
-          "Bash(find:*)"
           "Bash(grep:*)"
-          "Bash(rg:*)"
           "Bash(gh pr diff:*)"
           "Bash(gh pr list:*)"
           "Bash(gh pr view:*)"
-          "Bash(codex:*)"
           "Bash(obsidian-cli:*)"
         ];
         deny = [
@@ -47,7 +44,6 @@
           "Bash(sudo *)"
         ];
       };
-      skipAutoPermissionPrompt = true;
 
       hooks = {
         PreToolUse = [
@@ -136,7 +132,6 @@
         FORCE_AUTOUPDATE_PLUGINS = "1";
         CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
       };
-      enableAllProjectMcpServers = true;
 
       agentPushNotifEnabled = true;
       inputNeededNotifEnabled = true;
