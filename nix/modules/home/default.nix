@@ -49,7 +49,6 @@ in
       hunk
 
       coreutils
-      # Claude Code のフックとステータスラインが使う
       jq
       bc
       neovim
