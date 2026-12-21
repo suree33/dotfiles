@@ -136,7 +136,6 @@
         FORCE_AUTOUPDATE_PLUGINS = "1";
         CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
       };
-      # プロジェクトの .mcp.json にある MCP サーバーは自動承認しない（enableAllProjectMcpServers を置かない）。
 
       agentPushNotifEnabled = true;
       inputNeededNotifEnabled = true;
