@@ -41,7 +41,6 @@
           "Bash(gh pr list:*)"
           "Bash(gh pr view:*)"
           "Bash(obsidian-cli:*)"
-          # codex は --dangerously-bypass-approvals-and-sandbox などで read-only を外せるため許可ルールに置かない。
         ];
         deny = [
           "Bash(rm -rf /)"
