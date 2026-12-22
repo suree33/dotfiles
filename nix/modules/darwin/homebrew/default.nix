@@ -21,6 +21,7 @@
       "orchard"
       "coteditor"
       "thaw"
+      "paseo"
     ];
     masApps = {
       "RunCat Neo" = 6757801838;
