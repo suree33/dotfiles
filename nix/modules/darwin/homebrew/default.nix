@@ -1,8 +1,5 @@
-{ config, lib, ... }:
 {
-  options.dotfiles.homebrew.enableThaw = lib.mkEnableOption "Thaw on this Mac (requires macOS 27 or later)";
-
-  config.homebrew = {
+  homebrew = {
     enable = true;
     enableFishIntegration = true;
     enableZshIntegration = true;
@@ -23,7 +20,8 @@
       "zed-delta"
       "orchard"
       "coteditor"
-    ] ++ lib.optional config.dotfiles.homebrew.enableThaw "thaw";
+      "thaw"
+    ];
     masApps = {
       "RunCat Neo" = 6757801838;
       Keka = 470158793;
