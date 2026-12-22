@@ -21,6 +21,9 @@
       "orchard"
       "coteditor"
     ];
+    extraConfig = ''
+      cask "thaw" if MacOS.version >= :golden_gate
+    '';
     masApps = {
       "RunCat Neo" = 6757801838;
       Keka = 470158793;
