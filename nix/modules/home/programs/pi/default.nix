@@ -45,6 +45,8 @@
         "npm:pi-extmgr"
         "https://github.com/earendil-works/pi-claude-code"
         "https://github.com/michael-denyer/pstack-claude"
+        # pi-lens より前に置くと、圧縮直後のリクエストが中断することがある
+        "npm:@ogulcancelik/pi-codex-compaction@0.1.8"
       ];
     };
   };
