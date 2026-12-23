@@ -40,8 +40,8 @@ in
         "npm:pi-btw"
         "npm:pi-intercom"
         "npm:pi-extmgr"
-        # defaultProvider の claude-code を提供する
         "https://github.com/earendil-works/pi-claude-code"
+        "https://github.com/michael-denyer/pstack-claude"
       ];
 
       subagents.agentOverrides = {
@@ -67,5 +67,9 @@ in
       source = ./agent/prompts;
       recursive = true;
     };
+    # pstack は claude-code プロバイダーを知らず、opus などを anthropic/* に解決する
+    ".pi/agent/pstack-models.md".text = ''
+      pi models: opus=claude-code/claude-opus-5-6, sonnet=claude-code/claude-sonnet-5-6, fable=claude-code/claude-fable-5-2, haiku=claude-code/claude-haiku-5-5
+    '';
   };
 }
