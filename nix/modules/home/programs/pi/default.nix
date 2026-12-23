@@ -3,12 +3,6 @@
   inputs,
   ...
 }:
-let
-  luna = {
-    model = "openai-codex/gpt-5.6-luna";
-    thinking = "max";
-  };
-in
 {
   programs.pi-coding-agent = {
     enable = true;
@@ -34,7 +28,6 @@ in
       theme = "light/dark";
 
       packages = [
-        "npm:pi-subagents"
         "npm:pi-web-access"
         "npm:pi-lens"
         "npm:pi-btw"
@@ -43,18 +36,6 @@ in
         # defaultProvider の claude-code を提供する
         "https://github.com/earendil-works/pi-claude-code"
       ];
-
-      subagents.agentOverrides = {
-        scout = luna;
-        researcher = luna;
-        evidence-auditor = luna;
-        reviewer = luna;
-        worker = luna;
-        oracle = {
-          model = "openai-codex/gpt-5.6-sol";
-          thinking = "high";
-        };
-      };
     };
   };
 
