@@ -13,8 +13,13 @@
 
     settings = {
       defaultProvider = "claude-code";
-      defaultModel = "claude-opus-5-5";
+      defaultModel = "claude-opus-5-6";
       defaultThinkingLevel = "medium";
+      modelThinkingLevels = {
+        "claude-code/claude-opus-5-6" = "high";
+        "claude-code/claude-fable-5-2" = "high";
+        "openai-codex/gpt-6.3-astra" = "medium";
+      };
       enabledModels = [
         "openai-codex/gpt-6.3-astra"
         "claude-code/claude-fable-5-2"
