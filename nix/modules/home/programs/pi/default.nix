@@ -13,15 +13,20 @@ in
   programs.pi-coding-agent = {
     enable = true;
     package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+
     # pi は起動時に lastChangelogVersion などを settings.json へ書き込む
     mutableSettings = true;
+
     settings = {
       defaultProvider = "claude-code";
       defaultModel = "claude-opus-5-5";
       defaultThinkingLevel = "medium";
       enabledModels = [
-        "openai-codex/gpt-5.6-luna"
-        "opencode-go/glm-5.3-flash"
+        "openai-codex/gpt-6.3-astra"
+        "claude-code/claude-fable-5-2"
+        "claude-code/claude-opus-5-6"
+        "claude-code/claude-sonnet-5-6"
+        "openai-codex/gpt-6.2-sol"
       ];
       hideThinkingBlock = true;
       autocompleteMaxVisible = 15;
@@ -35,6 +40,8 @@ in
         "npm:pi-btw"
         "npm:pi-intercom"
         "npm:pi-extmgr"
+        # defaultProvider の claude-code を提供する
+        "https://github.com/earendil-works/pi-claude-code"
       ];
 
       subagents.agentOverrides = {
