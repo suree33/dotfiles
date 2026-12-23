@@ -22,6 +22,11 @@
         "claude-code/claude-sonnet-5-6"
         "openai-codex/gpt-6.2-sol"
       ];
+      defaultTools = [ "+codemode" ];
+      notices = {
+        cacheMisses = true;
+        compactionCosts = true;
+      };
       hideThinkingBlock = true;
       autocompleteMaxVisible = 15;
       terminal.showTerminalProgress = true;
