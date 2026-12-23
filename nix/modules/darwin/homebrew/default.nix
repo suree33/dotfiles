@@ -22,6 +22,7 @@
       "coteditor"
       "thaw"
       "paseo"
+      "pi-roam"
     ];
     masApps = {
       "RunCat Neo" = 6757801838;
