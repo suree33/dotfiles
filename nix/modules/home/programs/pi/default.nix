@@ -40,6 +40,22 @@
   };
 
   home.file = {
+    ".pi/agent/web-search.json".text = builtins.toJSON {
+      searchRouting = {
+        providers = [
+          "keenable"
+          "exa"
+          "openai"
+        ];
+        fallbackOn = [
+          "unsupported"
+          "transient"
+          "quota"
+          "network"
+          "invalid-response"
+        ];
+      };
+    };
     ".pi/agent/extensions" = {
       source = ./agent/extensions;
       recursive = true;
