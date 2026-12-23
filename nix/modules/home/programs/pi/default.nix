@@ -28,6 +28,13 @@
         "openai-codex/gpt-6.2-sol"
       ];
       defaultTools = [ "+codemode" ];
+      compaction.modelOverrides = {
+        "claude-code/claude-fable-5-2".reserveTokens = 600000;
+        "claude-code/claude-opus-5-6".reserveTokens = 600000;
+        "claude-code/claude-sonnet-5-6".reserveTokens = 600000;
+        "openai-codex/gpt-6.3-astra".reserveTokens = 472000;
+        "openai-codex/gpt-6.2-sol".reserveTokens = 472000;
+      };
       notices = {
         cacheMisses = true;
         compactionCosts = true;
@@ -53,6 +60,12 @@
   };
 
   home.file = {
+    ".pi/agent/models.json".text = builtins.toJSON {
+      providers.openai-codex.modelOverrides = {
+        "gpt-6.3-astra".contextWindow = 872000;
+        "gpt-6.2-sol".contextWindow = 872000;
+      };
+    };
     ".pi/agent/web-search.json".text = builtins.toJSON {
       searchRouting = {
         providers = [
