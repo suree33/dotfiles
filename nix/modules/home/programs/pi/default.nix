@@ -43,6 +43,7 @@
         "npm:pi-btw"
         "npm:pi-intercom"
         "npm:pi-extmgr"
+        "npm:@czottmann/pi-automode"
         "https://github.com/earendil-works/pi-claude-code"
         "https://github.com/michael-denyer/pstack-claude"
         # pi-lens より前に置くと、圧縮直後のリクエストが中断することがある
@@ -68,6 +69,9 @@
           "empty"
         ];
       };
+    };
+    ".pi/agent/extensions/pi-automode/config.json".text = builtins.toJSON {
+      autoMode.classifierModel = "claude-code/claude-sonnet-5-6";
     };
     ".pi/agent/extensions" = {
       source = ./agent/extensions;
