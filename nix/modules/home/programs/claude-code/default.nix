@@ -70,7 +70,7 @@
         "claude-security@claude-plugins-official" = true;
         "crit@crit" = true;
         "ponytail@ponytail" = true;
-        "pstack@cursor-plugins" = true;
+        "pstack@pstack-claude" = true;
         "skill-creator@claude-plugins-official" = true;
 
         "eli5@claude-community" = true;
@@ -99,10 +99,10 @@
           };
           autoUpdate = true;
         };
-        cursor-plugins = {
+        pstack-claude = {
           source = {
             source = "github";
-            repo = "cursor/plugins";
+            repo = "michael-denyer/pstack-claude";
           };
           autoUpdate = true;
         };
