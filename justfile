@@ -52,21 +52,17 @@ upgrade:
 
 alias up := upgrade
 
-# Nix と Python の書式を整える。引数がなければ全 .nix / .py ファイル
+# Nix と Python の書式を整える。引数がなければ全ファイル
 fmt *args:
-  nixfmt {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
-  ruff format --force-exclude {{ if args == "" { "$(git ls-files -co --exclude-standard '*.py')" } else { args } }}
+  ./scripts/ci/style.sh fmt {{args}}
 
-# Nix と Python の書式を検査する。引数がなければ全 .nix / .py ファイル
+# Nix と Python の書式を検査する。引数がなければ全ファイル
 fmt-check *args:
-  nixfmt --check {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
-  ruff format --check --force-exclude {{ if args == "" { "$(git ls-files -co --exclude-standard '*.py')" } else { args } }}
+  ./scripts/ci/style.sh fmt-check {{args}}
 
-# statix と deadnix で Nix を、ruff で Python を lint する。引数で対象を絞れる
+# statix と deadnix で Nix を、ruff で Python を lint する。引数がなければ全ファイル
 lint *args:
-  statix check {{ if args == "" { "" } else { "-- " + args } }}
-  deadnix {{ if args == "" { "." } else { args } }}
-  ruff check --force-exclude {{ if args == "" { "$(git ls-files -co --exclude-standard '*.py')" } else { args } }}
+  ./scripts/ci/style.sh lint {{args}}
 
 # 設定とスクリプトの回帰チェックを実行する
 test:

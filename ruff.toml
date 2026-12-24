@@ -1,6 +1,6 @@
 line-length = 100
 
-# plugins/ は外部から取り込んだスキルの同梱物なので、こちらでは整形しない
+# plugins/ は外部から取り込んだスキルの同梱物なので、lint も整形もしない
 extend-exclude = ["plugins"]
 
 [lint]
