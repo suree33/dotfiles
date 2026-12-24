@@ -35,7 +35,12 @@ def coauthor(name, model, effort) -> str:
 
 
 def strip_comments(message: Path) -> bytes:
-    return subprocess.check_output(["git", "stripspace", "--strip-comments"], input=message.read_bytes())
+    scissors = subprocess.check_output(
+        ["git", "stripspace", "--comment-lines"],
+        input=b"------------------------ >8 ------------------------",
+    )
+    content = (b"\n" + message.read_bytes()).split(b"\n" + scissors, 1)[0]
+    return subprocess.check_output(["git", "stripspace", "--strip-comments"], input=content)
 
 
 def should_attribute_pi(message: Path, source: list, edited: bool) -> bool:

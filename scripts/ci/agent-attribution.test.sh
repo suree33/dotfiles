@@ -135,6 +135,18 @@ for editor in true :; do
   grep -q 'empty commit message' error
 done
 
+echo verbose >verbose
+git add verbose
+for prefix in '#' ';'; do
+  if GIT_EDITOR=true git -c core.commentChar="$prefix" commit -q -v 2>error; then
+    echo 'Unexpected verbose commit with an empty message' >&2
+    exit 1
+  fi
+  grep -q 'empty commit message' error
+done
+GIT_EDITOR='sed -i.bak "1s/^/verbose/"' git commit -q -v
+check_message "verbose" '' "$pi_gpt"
+
 echo 'Template subject' >template
 if GIT_EDITOR=true git commit -q --allow-empty -t template 2>error; then
   echo 'Unexpected commit with an untouched template' >&2
