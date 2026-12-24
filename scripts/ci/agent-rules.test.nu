@@ -138,6 +138,13 @@ def test-emails [] {
         write ($root | path join home.nix) "user.email = \"d@sur33.com\";\n"
         expect-clean (check-emails $root ['home.nix'])
 
+        write ($root | path join pi.txt) 'Co-authored-by: Pi <noreply@pi.dev>'
+        expect-clean (check-emails $root ['pi.txt'])
+
+        let private = (['someone' 'pi.dev'] | str join '@')
+        write ($root | path join pi.txt) $private
+        expect-fail (check-emails $root ['pi.txt']) $"($private) is not a public address"
+
         let work = (['someone' 'corp.co.jp'] | str join '@')
         write ($root | path join work.nix) $"contents.user.email = \"($work)\";\n"
         expect-fail (check-emails $root ['work.nix']) $"($work) is not a public address"

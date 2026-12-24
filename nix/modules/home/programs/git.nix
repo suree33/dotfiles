@@ -1,4 +1,7 @@
 { lib, pkgs, ... }:
+let
+  attribution = "${lib.getExe pkgs.python3} -I ${./prepare-commit-msg.py}";
+in
 {
   programs.git = {
     enable = true;
@@ -43,6 +46,15 @@
       };
 
       ghq.root = "~/Documents";
+
+      hook.agent-attribution = {
+        event = "prepare-commit-msg";
+        command = ''test -z "$PI_SESSION_ID$CODEX_THREAD_ID" || ${attribution}'';
+      };
+      hook.pi-edited-attribution = {
+        event = "commit-msg";
+        command = ''test -z "$PI_SESSION_ID" || test "$GIT_EDITOR" = : || ${attribution} --edited'';
+      };
     };
   };
 }
