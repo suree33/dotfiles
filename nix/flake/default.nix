@@ -35,6 +35,7 @@
           just
           git
           python3
+          ruff
           nushell
           fish
           coreutils
