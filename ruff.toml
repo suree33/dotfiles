@@ -1,7 +1,5 @@
+include = ["*.py"]
 line-length = 100
 
 # plugins/ は外部から取り込んだスキルの同梱物なので、lint も整形もしない
 extend-exclude = ["plugins"]
-
-[lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

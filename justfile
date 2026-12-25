@@ -52,17 +52,21 @@ upgrade:
 
 alias up := upgrade
 
-# Nix と Python の書式を整える。引数がなければ全ファイル
-fmt *args:
-  ./scripts/ci/style.sh fmt {{args}}
+# Nix と Python の書式を整える
+fmt:
+  git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt
+  ruff format .
 
-# Nix と Python の書式を検査する。引数がなければ全ファイル
-fmt-check *args:
-  ./scripts/ci/style.sh fmt-check {{args}}
+# Nix と Python の書式を検査する
+fmt-check:
+  git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt --check
+  ruff format --check .
 
-# statix と deadnix で Nix を、ruff で Python を lint する。引数がなければ全ファイル
-lint *args:
-  ./scripts/ci/style.sh lint {{args}}
+# Nix と Python を lint する
+lint:
+  statix check
+  deadnix .
+  ruff check .
 
 # 設定とスクリプトの回帰チェックを実行する
 test:
@@ -77,6 +81,4 @@ test:
   bash scripts/ci/download-proposals.test.sh
 
 # fmt と lint をまとめて実行する
-ci *args:
-  just fmt {{args}}
-  just lint {{args}}
+ci: fmt lint
