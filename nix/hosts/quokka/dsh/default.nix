@@ -1,4 +1,10 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   port = "3080";
@@ -26,9 +32,10 @@ in
       WorkingDirectory = "%h";
       ExecStart = "${start}";
       EnvironmentFile = "%h/.config/dsh/env";
-      Environment = [
-        "PATH=%h/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin"
-      ];
+      # NixOS では systemd の PATH にシステムと Home Manager の両方が入る。
+      Environment = lib.optional (
+        !config.submoduleSupport.enable
+      ) "PATH=%h/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin";
       Restart = "always";
       RestartSec = "5s";
     };
