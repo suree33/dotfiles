@@ -25,7 +25,10 @@ assert !vm.virtualisation.graphics;
 assert !(vm.fileSystems ? "/mnt/restic");
 assert host.services.getty.autologinUser == null;
 assert !host.services.openssh.settings.PasswordAuthentication;
-assert host.systemd.timers.restic-hdd-backup.wantedBy == [ ];
+assert !(host.systemd.timers ? restic-hdd-backup);
+assert builtins.elem 8420 host.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
+assert vm.virtualisation.docker.daemon.settings.ip == "127.0.0.1";
+assert !(host.virtualisation.docker.daemon.settings ? ip);
 assert host.virtualisation.docker.enable;
 {
   vm = vm.system.build.vm.drvPath;

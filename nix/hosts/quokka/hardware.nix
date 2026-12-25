@@ -70,8 +70,13 @@
     };
   };
 
-  # size を指定すると NixOS がスワップファイルを作り直すことがある。
-  swapDevices = [ { device = "/swap.img"; } ];
+  quokka.tailnetPorts = [
+    3000
+    8420
+    6969
+    8080
+    8581
+  ];
 
   networking.useNetworkd = true;
   networking.useDHCP = false;
