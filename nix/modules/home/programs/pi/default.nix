@@ -47,7 +47,6 @@
       packages = [
         "npm:pi-web-access"
         "npm:pi-lens"
-        "npm:pi-btw"
         "npm:pi-intercom"
         "npm:pi-extmgr"
         "npm:@czottmann/pi-automode"
@@ -91,10 +90,6 @@
     };
     ".pi/agent/extensions" = {
       source = ./agent/extensions;
-      recursive = true;
-    };
-    ".pi/agent/prompts" = {
-      source = ./agent/prompts;
       recursive = true;
     };
     # pstack は claude-code プロバイダーを知らず、opus などを anthropic/* に解決する
