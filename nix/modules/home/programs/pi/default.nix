@@ -1,8 +1,13 @@
 {
+  config,
+  lib,
   pkgs,
   inputs,
   ...
 }:
+let
+  cfg = config.programs.pi-coding-agent;
+in
 {
   programs.pi-coding-agent = {
     enable = true;
@@ -58,6 +63,25 @@
       ];
     };
   };
+
+  # 標準のマージは宣言から外した設定やパッケージも残すため、既読情報だけを引き継ぐ。
+  home.activation.piCodingAgentMutableSettings = lib.mkForce (
+    lib.hm.dag.entryAfter [ "linkGeneration" ] (
+      lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        mode = "600";
+        path = "${cfg.configDir}/settings.json";
+        staticSettings = (pkgs.formats.json { }).generate "pi-coding-agent-settings.json" cfg.settings;
+        jqOperation = ''
+          $static + ($dynamic | with_entries(
+            select(.key == "lastChangelogVersion" or .key == "extensionChangelogVersions")
+          ))
+        '';
+      }
+    )
+  );
 
   home.file = {
     ".pi/agent/models.json".text = builtins.toJSON {
