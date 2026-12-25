@@ -52,17 +52,17 @@ upgrade:
 
 alias up := upgrade
 
-# Nix と Python の書式を整える
+# Format
 fmt:
   git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt
   ruff format .
 
-# Nix と Python の書式を検査する
+# Check format
 fmt-check:
   git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt --check
   ruff format --check .
 
-# Nix と Python を lint する
+# Lint
 lint:
   statix check
   deadnix .
