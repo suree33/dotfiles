@@ -86,7 +86,6 @@
     ".pi/agent/extensions/pi-automode/config.json".text = builtins.toJSON {
       autoMode = {
         classifierModel = "claude-code/claude-sonnet-5-6";
-        # Sonnet 5.6 は思考を無効にできず、既定の 512 では判定を返す前に出力が打ち切られることがある
         fastClassifierMaxTokens = 2048;
       };
     };
