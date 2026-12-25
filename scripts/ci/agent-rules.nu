@@ -220,7 +220,9 @@ export def check-emails [root: path, files: list<string>]: nothing -> list<strin
         | each {|l|
             $l.text
             | parse --regex $EMAIL
-            | where {|found| ($found.domain | str lowercase) not-in $PUBLIC_EMAIL_DOMAINS }
+            | where {|found|
+                ($found.domain | str lowercase) not-in $PUBLIC_EMAIL_DOMAINS and ($found.address | str lowercase) != 'noreply@pi.dev'
+            }
             | each {|found| $"($file):($l.line): ($found.address) is not a public address of this repo; keep work or private identities in an untracked local file \(git includeIf path\) or in the flake that imports darwinModules.mac" }
         }
         | flatten

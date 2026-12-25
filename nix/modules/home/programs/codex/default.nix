@@ -1,11 +1,6 @@
-{ lib, pkgs, ... }:
+{ lib, ... }:
 
 {
-  programs.git.settings.hook.codex-attribution = {
-    event = "prepare-commit-msg";
-    command = ''test -z "$CODEX_THREAD_ID" || ${lib.getExe pkgs.python3} -I ${./prepare-commit-msg.py}'';
-  };
-
   # openai/codex#32658 修正後は programs.codex.rules へ移す
   home.activation.codexRules = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run install -Dm644 ${./home-manager.rules} "$HOME/.codex/rules/home-manager.rules"
