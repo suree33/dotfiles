@@ -52,18 +52,21 @@ upgrade:
 
 alias up := upgrade
 
-# Nix の書式を整える。引数がなければ全 .nix ファイル
-fmt *args:
-  nixfmt {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
+# Format
+fmt:
+  git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt
+  ruff format .
 
-# Nix の書式を検査する。引数がなければ全 .nix ファイル
-fmt-check *args:
-  nixfmt --check {{ if args == "" { "$(git ls-files -co --exclude-standard '*.nix')" } else { args } }}
+# Check format
+fmt-check:
+  git ls-files -co --exclude-standard -z '*.nix' | xargs -0 nixfmt --check
+  ruff format --check .
 
-# statix と deadnix で lint する。引数で対象を絞れる
-lint *args:
-  statix check {{ if args == "" { "" } else { "-- " + args } }}
-  deadnix {{ if args == "" { "." } else { args } }}
+# Lint
+lint:
+  statix check
+  deadnix .
+  ruff check .
 
 # 設定とスクリプトの回帰チェックを実行する
 test:
@@ -78,6 +81,4 @@ test:
   bash scripts/ci/download-proposals.test.sh
 
 # fmt と lint をまとめて実行する
-ci *args:
-  just fmt {{args}}
-  just lint {{args}}
+ci: fmt lint
