@@ -84,7 +84,10 @@
       };
     };
     ".pi/agent/extensions/pi-automode/config.json".text = builtins.toJSON {
-      autoMode.classifierModel = "claude-code/claude-sonnet-5-6";
+      autoMode = {
+        classifierModel = "claude-code/claude-sonnet-5-6";
+        fastClassifierMaxTokens = 2048;
+      };
     };
     ".pi/agent/extensions" = {
       source = ./agent/extensions;
