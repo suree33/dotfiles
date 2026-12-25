@@ -23,6 +23,7 @@
       "thaw"
       "paseo"
       "pi-roam"
+      "visual-studio-code"
     ];
     masApps = {
       "RunCat Neo" = 6757801838;
