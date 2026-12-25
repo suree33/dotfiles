@@ -26,6 +26,29 @@ in
   flake = {
     darwinModules.mac = mac;
 
+    nixosConfigurations.quokka = inputs.nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ({ modulesPath, ... }: {
+          imports = [ (modulesPath + "/virtualisation/qemu-vm.nix") ];
+          virtualisation.graphics = false;
+          virtualisation.memorySize = 3072;
+          services.getty.autologinUser = "suree";
+        })
+        inputs.home-manager.nixosModules.home-manager
+        ../hosts/quokka/configuration.nix
+        {
+          nixpkgs.config.allowUnfree = true;
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            extraSpecialArgs = { inherit inputs; };
+            users.suree.imports = [ ../hosts/quokka ];
+          };
+        }
+      ];
+    };
+
     homeConfigurations."suree" = inputs.home-manager.lib.homeManagerConfiguration {
       pkgs = import inputs.nixpkgs {
         system = "x86_64-linux";
