@@ -37,8 +37,9 @@ in
         "claude-code/claude-fable-5-2".reserveTokens = 600000;
         "claude-code/claude-opus-5-6".reserveTokens = 600000;
         "claude-code/claude-sonnet-5-6".reserveTokens = 600000;
-        "openai-codex/gpt-6.3-astra".reserveTokens = 422000;
-        "openai-codex/gpt-6.2-sol".reserveTokens = 422000;
+        # pi-codex-compaction は Pi のしきい値の 60%（約 400K トークン）で圧縮する
+        "openai-codex/gpt-6.3-astra".reserveTokens = 200000;
+        "openai-codex/gpt-6.2-sol".reserveTokens = 200000;
       };
       notices = {
         cacheMisses = true;
@@ -59,12 +60,8 @@ in
         "npm:@czottmann/pi-automode"
         "https://github.com/earendil-works/pi-claude-code"
         "https://github.com/michael-denyer/pstack-claude"
-        # npm で更新し、リクエストを書き換える拡張の後に compaction.ts から登録する
-        {
-          source = "npm:pi-codex-compaction";
-          extensions = [ ];
-        }
-        "${./agent/compaction.ts}"
+        # リクエストを書き換える拡張の後に読み込む
+        "npm:pi-codex-compaction"
       ];
     };
   };
