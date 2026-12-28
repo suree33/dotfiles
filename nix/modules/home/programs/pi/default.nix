@@ -47,8 +47,8 @@ in
             "npm:@czottmann/pi-automode"
             "https://github.com/earendil-works/pi-claude-code"
             "https://github.com/michael-denyer/pstack-claude"
-            # pi-lens より前に置くと、圧縮直後のリクエストが中断することがある
-            "npm:@ogulcancelik/pi-codex-compaction"
+            # リクエストを書き換える拡張の後に読み込む
+            "npm:pi-codex-compaction"
           ];
         }
         (lib.mkIf (config.my.profile == "personal") {
@@ -56,6 +56,11 @@ in
             "openai-codex/gpt-6.3-astra"
             "openkodo/deepseek-v4.1-flash-1214"
           ];
+          # pi-codex-compaction は Pi のしきい値の 60%（約 400K トークン）で圧縮する
+          compaction.modelOverrides = {
+            "openai-codex/gpt-6.3-astra".reserveTokens = 200000;
+            "openai-codex/gpt-6.2-sol".reserveTokens = 200000;
+          };
         })
       ];
     };
@@ -82,6 +87,14 @@ in
       );
 
       file = {
+        ".pi/agent/models.json" = lib.mkIf (config.my.profile == "personal") {
+          text = builtins.toJSON {
+            providers.openai-codex.modelOverrides = {
+              "gpt-6.3-astra".contextWindow = 872000;
+              "gpt-6.2-sol".contextWindow = 872000;
+            };
+          };
+        };
         ".pi/agent/web-search.json".text = builtins.toJSON {
           searchRouting = {
             providers = [
