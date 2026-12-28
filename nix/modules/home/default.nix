@@ -14,6 +14,7 @@ in
     ./programs/cspell.nix
     ./programs/evlat.nix
     ./programs/fish
+    ./programs/gh
     ./programs/ghostty.nix
     ./programs/git.nix
     ./programs/herdr
@@ -45,7 +46,6 @@ in
       just
       hk
 
-      gh
       ghq
       git-wt
       hunk
