@@ -29,16 +29,12 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-    };
+    llm-agents.url = "github:numtide/llm-agents.nix";
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    gh-pr-todo = {
-      url = "github:suree33/gh-pr-todo";
-    };
+    gh-pr-todo.url = "github:suree33/gh-pr-todo";
 
     contextual-commits = {
       url = "github:berserkdisruptors/contextual-commits";
