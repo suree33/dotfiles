@@ -9,6 +9,9 @@ in
 {
   programs.gh = {
     enable = true;
+    settings.aliases = {
+      co = "pr checkout";
+    };
     extensions = [
       pkgs.gh-actions-lock
       pkgs.gh-poi
