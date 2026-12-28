@@ -36,7 +36,7 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    gh-pr-todo.url = "github:suree33/gh-pr-todo/v2.0.4";
+    gh-pr-todo.url = "github:suree33/gh-pr-todo";
 
     contextual-commits = {
       url = "github:berserkdisruptors/contextual-commits";
