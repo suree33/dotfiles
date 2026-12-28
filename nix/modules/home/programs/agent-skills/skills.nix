@@ -15,6 +15,7 @@ in
   contextual-commit.source = "${inputs.contextual-commits}/skills/contextual-commit";
   recall.source = "${inputs.contextual-commits}/skills/recall";
 
+  gh-stack.source = "${inputs.gh-stack}/skills/gh-stack";
   modern-web-guidance.source = "${inputs.modern-web-guidance}/skills/modern-web-guidance";
   yeet.source = "${inputs.openai-skills}/skills/.curated/yeet";
   imozuru.source = "${inputs.imozuru}/skills/imozuru";

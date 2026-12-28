@@ -51,6 +51,10 @@
       url = "github:nanaism/yomiyasu";
       flake = false;
     };
+    gh-stack = {
+      url = "github:github/gh-stack";
+      flake = false;
+    };
     modern-web-guidance = {
       url = "github:GoogleChrome/modern-web-guidance";
       flake = false;

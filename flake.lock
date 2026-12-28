@@ -100,6 +100,22 @@
         "type": "github"
       }
     },
+    "gh-stack": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794845793,
+        "narHash": "sha256-bctwLafwZ2MhfyfmriEZhcfO9VkMuDDH/dK7yx5GFGY=",
+        "owner": "github",
+        "repo": "gh-stack",
+        "rev": "80b6d6e910cc1b7eaa26b961d7721ade21084fed",
+        "type": "github"
+      },
+      "original": {
+        "owner": "github",
+        "repo": "gh-stack",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -278,6 +294,7 @@
         "contextual-commits": "contextual-commits",
         "cursor-plugins": "cursor-plugins",
         "flake-parts": "flake-parts",
+        "gh-stack": "gh-stack",
         "home-manager": "home-manager",
         "imozuru": "imozuru",
         "llm-agents": "llm-agents",
