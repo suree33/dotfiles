@@ -42,45 +42,6 @@ export def select-aged-commit [commits: list<any>, cutoff: datetime]: nothing ->
     }
 }
 
-export def select-aged-release [release: record, cutoff: datetime]: nothing -> record {
-    let published = ($release.published_at | into datetime)
-    if $published <= $cutoff {
-        return {
-            status: 'found'
-            tag: $release.tag_name
-            date: $published
-        }
-    }
-    {status: 'none'}
-}
-
-export def aged-release [
-    owner: string
-    repo: string
-    cutoff: datetime
-]: nothing -> record {
-    try {
-        let release = (
-            gh api $"repos/($owner)/($repo)/releases/latest"
-            | from json
-        )
-        let selected = (select-aged-release $release $cutoff)
-        if $selected.status != 'found' { return $selected }
-        let sha = (
-            gh api $"repos/($owner)/($repo)/commits/refs/tags/($selected.tag)"
-            | from json
-            | get sha
-        )
-        {
-            status: 'found'
-            sha: $sha
-            date: $selected.date
-        }
-    } catch {
-        {status: 'unavailable'}
-    }
-}
-
 export def aged-commit [
     owner: string
     repo: string

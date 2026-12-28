@@ -2,7 +2,7 @@
 # Copyright (c) 2022 Ryotaro "Justin" Kimura, MIT License
 
 use std/assert
-use flake-inputs.nu [root-input first-parent-expressions select-aged-commit select-aged-release locked-version skill-inputs]
+use flake-inputs.nu [root-input first-parent-expressions select-aged-commit locked-version skill-inputs]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -41,13 +41,6 @@ def main [] {
     assert equal (locked-version {rev: '0239e853ab12cd34'}) '0239e853'
     assert equal (locked-version {url: 'https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz'}) '1.0.1'
     assert equal (locked-version {}) 'unknown'
-
-    let release = {tag_name: 'v2.0.4', published_at: '2026-12-28T11:03:58Z'}
-    let cutoff = (select-aged-release $release 2026-12-28T11:03:58Z)
-    assert equal $cutoff.status found
-    assert equal $cutoff.tag v2.0.4
-    assert equal ($cutoff.date | format date '%Y-%m-%dT%H:%M:%SZ') '2026-12-28T11:03:58Z'
-    assert equal (select-aged-release $release 2026-12-28T11:03:57Z | get status) none
 
     let repository = mktemp -d
     try {

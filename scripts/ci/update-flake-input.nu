@@ -1,6 +1,6 @@
 # ryoppippi/dotfiles の .github/actions/update-flake-input（79e32fb, MIT, Copyright (c) 2022 Ryotaro "Justin" Kimura）を元にしている。
 
-use flake-inputs.nu [root-input aged-commit aged-release locked-version]
+use flake-inputs.nu [root-input aged-commit locked-version]
 
 const GITHUB_DATE = '%Y-%m-%dT%H:%M:%SZ'
 const TRACKED_PACKAGES = {
@@ -132,21 +132,17 @@ def main [] {
     let versions_before = (package-versions (flake-ref $before) $packages)
     if ($packages | is-not-empty) { print $"Current package versions: ($versions_before)" }
 
-    let cutoff = (date now) - $min_age
     let target = if $skip_delay {
-        if $name == 'gh-pr-todo' { skip 'gh-pr-todo requires the stable workflow.' }
         {status: 'skipped'}
     } else if $env.INPUT_TYPE != 'github' or ($owner | is-empty) or ($repo | is-empty) {
         skip $"($name) is not a GitHub input, so its release age cannot be checked. Skipping update."
-    } else if $name == 'gh-pr-todo' {
-        aged-release $owner $repo $cutoff
     } else {
-        aged-commit $owner $repo $env.INPUT_REF $cutoff
+        aged-commit $owner $repo $env.INPUT_REF ((date now) - $min_age)
     }
 
     match $target.status {
-        'none' => (skip $"No eligible revision at least ($min_age) old. Skipping update.")
-        'unavailable' => (skip '::warning::Could not query the aged target revision. Skipping update.')
+        'none' => (skip $"No commit older than ($min_age) found. Skipping update.")
+        'unavailable' => (skip '::warning::Could not query commit history. Skipping update.')
         'found' => {
             print $"Target revision: ($target.sha | str substring ..<8) from (utc-timestamp $target.date)"
             if $target.sha == ($before.rev? | default '') {
@@ -171,15 +167,10 @@ def main [] {
         exit 1
     }
 
+    if not (has-changes 'flake.lock') { skip $"No changes detected for ($name)" }
+
     let after = (locked-input $name)
     print $"New revision: ($after.rev? | default 'unknown')"
-
-    if $name == 'gh-pr-todo' and ($after.rev? | default '') != $target.sha {
-        print $"::error::Updated ($name) to ($after.rev? | default 'unknown') instead of target ($target.sha)"
-        exit 1
-    }
-
-    if not (has-changes 'flake.lock') { skip $"No changes detected for ($name)" }
 
     let versions_after = (package-versions (flake-ref $after) $packages)
     let version_diff = (render-version-diff $versions_before $versions_after)
