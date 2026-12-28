@@ -6,6 +6,7 @@ in
   imports = [
     ./agent-instructions.nix
     ./nix
+    ./profile.nix
     ./programs/agent-skills
     ./programs/ask
     ./programs/claude-code
