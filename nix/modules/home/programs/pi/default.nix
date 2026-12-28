@@ -37,8 +37,8 @@ in
         "claude-code/claude-fable-5-2".reserveTokens = 600000;
         "claude-code/claude-opus-5-6".reserveTokens = 600000;
         "claude-code/claude-sonnet-5-6".reserveTokens = 600000;
-        "openai-codex/gpt-6.3-astra".reserveTokens = 472000;
-        "openai-codex/gpt-6.2-sol".reserveTokens = 472000;
+        "openai-codex/gpt-6.3-astra".reserveTokens = 422000;
+        "openai-codex/gpt-6.2-sol".reserveTokens = 422000;
       };
       notices = {
         cacheMisses = true;
@@ -59,8 +59,12 @@ in
         "npm:@czottmann/pi-automode"
         "https://github.com/earendil-works/pi-claude-code"
         "https://github.com/michael-denyer/pstack-claude"
-        # pi-lens より前に置くと、圧縮直後のリクエストが中断することがある
-        "npm:@ogulcancelik/pi-codex-compaction"
+        # npm で更新し、リクエストを書き換える拡張の後に compaction.ts から登録する
+        {
+          source = "npm:pi-codex-compaction";
+          extensions = [ ];
+        }
+        "${./agent/compaction.ts}"
       ];
     };
   };
