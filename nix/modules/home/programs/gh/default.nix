@@ -1,4 +1,11 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  inputs,
+  ...
+}:
+let
+  inherit (pkgs.stdenv.hostPlatform) system;
+in
 {
   programs.gh = {
     enable = true;
@@ -6,7 +13,7 @@
     extensions = [
       pkgs.gh-actions-lock
       pkgs.gh-poi
-      (pkgs.callPackage ./gh-pr-todo.nix { })
+      inputs.gh-pr-todo.packages.${system}.default
       pkgs.gh-stack
     ];
   };
