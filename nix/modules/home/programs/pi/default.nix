@@ -32,6 +32,7 @@ in
             cacheMisses = true;
             compactionCosts = true;
           };
+          enableInstallTelemetry = false;
           hideThinkingBlock = true;
           autocompleteMaxVisible = 15;
           terminal.showTerminalProgress = true;
@@ -42,6 +43,7 @@ in
             "npm:pi-lens"
             "npm:pi-intercom"
             "npm:pi-extmgr"
+            "npm:pi-fast"
             "npm:@czottmann/pi-automode"
             "https://github.com/earendil-works/pi-claude-code"
             "https://github.com/michael-denyer/pstack-claude"
