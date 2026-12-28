@@ -9,7 +9,6 @@ in
 {
   programs.gh = {
     enable = true;
-    gitCredentialHelper.enable = false;
     extensions = [
       pkgs.gh-actions-lock
       pkgs.gh-poi

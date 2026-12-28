@@ -8,17 +8,6 @@ in
     settings = {
       user.name = lib.mkDefault "suree33";
       user.email = lib.mkDefault "d@sur33.com";
-      credential = {
-        "https://github.com".helper = [
-          ""
-          "!${pkgs.gh}/bin/gh auth git-credential"
-        ];
-        "https://gist.github.com".helper = [
-          ""
-          "!${pkgs.gh}/bin/gh auth git-credential"
-        ];
-      };
-
       core.pager = "hunk pager";
 
       init.defaultBranch = "main";
