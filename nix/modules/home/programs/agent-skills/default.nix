@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   ...
 }:
@@ -29,6 +30,11 @@ let
         default = true;
         description = "Claude Code 側にも配置するか。Claude Code のプラグインで入る場合は false にする。";
       };
+      validateAtBuild = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "SKILL.md の name 検証をビルド時に移すか。source がパッケージ由来のときに使う。";
+      };
     };
   };
 
@@ -48,6 +54,20 @@ let
       lib.trim (
         builtins.replaceStrings [ "\"" "'" ] [ "" "" ] (lib.removePrefix "name:" (builtins.head nameLines))
       );
+
+  checkSkillName =
+    name: skill:
+    pkgs.runCommand "check-skill-name-${name}" { } ''
+      name="$(sed -n '/^name:/{s/^name://;p;q;}' "${skill.source}/SKILL.md" | sed -e 's/"//g' -e "s/'//g" -e 's/^[ \t\r]*//' -e 's/[ \t\r]*$//')"
+      if [ -z "$name" ] || [ "$name" != "${name}" ]; then
+        echo "my.agentSkills.${name}: SKILL.md の name ($name) がキーと一致しません" >&2
+        exit 1
+      fi
+      touch "$out"
+    '';
+
+  evalSkills = lib.filterAttrs (_: skill: !skill.validateAtBuild) cfg;
+  buildCheckSkills = lib.filterAttrs (_: skill: skill.validateAtBuild) cfg;
 in
 {
   options.my.agentSkills = lib.mkOption {
@@ -64,7 +84,9 @@ in
     assertions = lib.mapAttrsToList (name: skill: {
       assertion = skillName skill == name;
       message = "my.agentSkills.${name}: SKILL.md の name (${toString (skillName skill)}) がキーと一致しません";
-    }) cfg;
+    }) evalSkills;
+
+    home.checks = lib.mapAttrsToList checkSkillName buildCheckSkills;
 
     home.file =
       linksUnder ".agents/skills" cfg
