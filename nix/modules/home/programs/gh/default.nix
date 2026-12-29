@@ -20,8 +20,5 @@ in
     ];
   };
 
-  my.agentSkills."gh-stack" = {
-    source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
-    validateAtBuild = true;
-  };
+  my.agentSkills.gh-stack.source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
 }
