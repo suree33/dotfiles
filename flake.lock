@@ -141,11 +141,11 @@
     "imozuru": {
       "flake": false,
       "locked": {
-        "lastModified": 1798481017,
-        "narHash": "sha256-xTUs4tTunqb5TLPI9P0eXNw08a3XZFuqVTN9MfYhh9U=",
+        "lastModified": 1798526808,
+        "narHash": "sha256-gQ9S006xE46R0nWDnuWx6/OrPsWXtYklwGnQmNq7GK8=",
         "owner": "MaryCache",
         "repo": "imozuru",
-        "rev": "569e38749d06b54bfd13c5db852c9652ac551c04",
+        "rev": "65f9067be23a07a82dbcd70dbc9fc67b9100302b",
         "type": "github"
       },
       "original": {
