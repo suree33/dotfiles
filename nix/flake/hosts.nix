@@ -40,7 +40,13 @@ in
   flake = {
     darwinModules.mac = mac;
 
-    nixosModules.quokka = quokka;
+    nixosModules = {
+      inherit quokka;
+      quokkaHost.imports = [
+        quokka
+        ../hosts/quokka/hardware.nix
+      ];
+    };
 
     nixosConfigurations.quokka = inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
