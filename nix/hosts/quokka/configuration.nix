@@ -1,5 +1,8 @@
 {
-  imports = [ ./network.nix ];
+  imports = [
+    ./network.nix
+    ./runtime.nix
+  ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
