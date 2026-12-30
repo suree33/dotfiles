@@ -43,6 +43,9 @@ jobs:
       - name: Eval quokka
         run: nix eval --raw .#homeConfigurations.suree.activationPackage.drvPath
 
+      - name: Eval quokka VM and physical host
+        run: nix eval --impure --json --expr 'import ./scripts/ci/quokka.nix (builtins.getFlake (toString ./.))'
+
       - name: Eval mac (nix-darwin)
         run: nix eval --raw .#darwinConfigurations.ci-mac.system.drvPath
 
