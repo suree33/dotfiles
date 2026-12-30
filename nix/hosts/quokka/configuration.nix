@@ -2,6 +2,7 @@
   imports = [
     ./network.nix
     ./runtime.nix
+    ./containers.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
