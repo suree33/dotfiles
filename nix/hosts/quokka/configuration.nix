@@ -1,5 +1,3 @@
-{ pkgs, ... }:
-
 {
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -10,11 +8,10 @@
     extraGroups = [ "wheel" ];
   };
 
-  environment.systemPackages = with pkgs; [
-    cowsay
-    lolcat
+  time.timeZone = "Asia/Tokyo";
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
   ];
-
   system.stateVersion = "26.11";
-
 }
