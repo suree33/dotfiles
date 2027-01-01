@@ -1,6 +1,5 @@
-{ pkgs, inputs, ... }:
+{ pkgs, llmAgents, ... }:
 let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   port = "3080";
   publicHost = "dsh.sur33.com";
 

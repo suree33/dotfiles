@@ -1,7 +1,4 @@
-{ pkgs, inputs, ... }:
-let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-in
+{ llmAgents, ... }:
 {
   systemd.user.services.firecrawl-local = {
     Unit = {

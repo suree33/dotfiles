@@ -1,7 +1,4 @@
-{ pkgs, inputs, ... }:
-let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-in
+{ llmAgents, ... }:
 {
   launchd.agents.opencode-server-for-hex = {
     enable = true;

@@ -2,7 +2,7 @@
   config,
   lib,
   pkgs,
-  inputs,
+  llmAgents,
   ...
 }:
 let
@@ -20,7 +20,7 @@ in
 
     programs.pi-coding-agent = {
       enable = true;
-      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+      package = llmAgents.pi;
 
       # pi は起動時に lastChangelogVersion などを settings.json へ書き込む
       mutableSettings = true;
