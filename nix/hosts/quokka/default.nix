@@ -39,5 +39,17 @@ in
     enable = true;
     enableDefaultConfig = false;
   };
+
+  programs.t3code = {
+    enable = true;
+    package = llmAgents.t3code;
+    server.enable = true;
+  };
+
   services.rex.enable = true;
+
+  systemd.user.services.t3code.Service = {
+    StandardOutput = "null";
+    StandardError = "journal";
+  };
 }
