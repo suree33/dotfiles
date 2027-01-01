@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, withSystem, ... }:
 let
   mac =
     { config, ... }:
@@ -27,10 +27,7 @@ in
     darwinModules.mac = mac;
 
     homeConfigurations."suree" = inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        system = "x86_64-linux";
-        config.allowUnfree = true;
-      };
+      pkgs = withSystem "x86_64-linux" ({ pkgs, ... }: pkgs);
       extraSpecialArgs = { inherit inputs; };
       modules = [ ../hosts/quokka ];
     };
