@@ -9,6 +9,7 @@ in
 {
   imports = [
     ../../modules/home
+    ../../modules/home/programs/t3code.nix
     inputs.rex.homeManagerModules.default
     ./firecrawl-local
     ./den
