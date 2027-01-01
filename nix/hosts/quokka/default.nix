@@ -9,6 +9,7 @@ in
 {
   imports = [
     ../../modules/home
+    ../../modules/home/programs/t3code.nix
     inputs.rex.homeManagerModules.default
     ./firecrawl-local
     ./den
@@ -39,17 +40,5 @@ in
     enable = true;
     enableDefaultConfig = false;
   };
-
-  programs.t3code = {
-    enable = true;
-    package = llmAgents.t3code;
-    server.enable = true;
-  };
-
   services.rex.enable = true;
-
-  systemd.user.services.t3code.Service = {
-    StandardOutput = "null";
-    StandardError = "journal";
-  };
 }
