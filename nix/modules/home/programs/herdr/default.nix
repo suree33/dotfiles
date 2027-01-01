@@ -1,16 +1,16 @@
 {
   lib,
   pkgs,
-  inputs,
+  llmAgents,
   ...
 }:
 let
-  inherit (pkgs.stdenv.hostPlatform) isDarwin system;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 in
 {
   programs.herdr = {
     enable = true;
-    package = inputs.llm-agents.packages.${system}.herdr;
+    package = llmAgents.herdr;
     settings = lib.mkIf isDarwin (lib.importTOML ./config.toml);
   };
 

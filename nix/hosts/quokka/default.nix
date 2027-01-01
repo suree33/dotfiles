@@ -1,11 +1,9 @@
 {
   pkgs,
   inputs,
+  llmAgents,
   ...
 }:
-let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-in
 {
   imports = [
     ../../modules/home

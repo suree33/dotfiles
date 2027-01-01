@@ -26,6 +26,8 @@ in
     ./programs/zsh
   ];
 
+  _module.args = { inherit llmAgents; };
+
   home = {
     stateVersion = "26.05";
 
