@@ -105,11 +105,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1798506523,
-        "narHash": "sha256-9HsnAzfJ8ZBocVP8xU9rF0TOJF6BbMxETgVhm6a9nd8=",
+        "lastModified": 1798589441,
+        "narHash": "sha256-x9I0a+/aHATC9jpNA2IlgsagLLbCj6Qe8FHLaMfKN74=",
         "owner": "suree33",
         "repo": "gh-pr-todo",
-        "rev": "934d19c94a01cfb87312502474a1aa0532c8acf1",
+        "rev": "82e91fb458ad3d9dda12f42e8f992072e9be0361",
         "type": "github"
       },
       "original": {
